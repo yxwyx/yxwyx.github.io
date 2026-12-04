@@ -1,11 +1,12 @@
 <ul class="writing-list">
   {% for post in include.posts %}
   <li>
-    <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d, %Y" }}</time>
-    <div>
+    <div class="writing-title">
       <a class="essay-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
-      <p>{{ post.excerpt | strip_html | strip | escape }}</p>
+      {% include shanxi-building.html building=post.shanxi_building compact=true %}
     </div>
+    <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d, %Y" }}</time>
+    <p>{{ post.excerpt | strip_html | strip | escape }}</p>
   </li>
   {% endfor %}
 </ul>

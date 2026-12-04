@@ -6,6 +6,6 @@ layout: reading
     <h1>{{ page.title | escape }}</h1>
     <p class="byline"><a href="{{ '/' | relative_url }}">{{ site.title | escape }}</a> · <time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: '%B %-d, %Y' }}</time></p>
   </header>
+  {% include shanxi-building.html building=page.shanxi_building %}
   <div class="prose">{{ content }}</div>
-  {% include shanxi-endmark.html building=page.shanxi_building %}
 </article>

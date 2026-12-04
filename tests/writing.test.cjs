@@ -35,25 +35,27 @@ test('writing is browsable from the generated homepage and archive without runni
   }
 });
 
-test('each essay ends with one linked Shanxi drawing in both reading views', () => {
-  const archive = page('musings.html');
+test('each writing title and essay opening share one unlinked drawing', () => {
+  const home = page('index.html');
   const terminal = page('terminal/index.html');
-  assert.equal(archive.querySelector('.shanxi-endmark'), null);
+  assert.equal(home.querySelector('.home-intro svg'), null);
   const posts = JSON.parse(terminal.querySelector('#portfolio-data').textContent).posts;
   for (const [index, post] of posts.entries()) {
+    const title = home.querySelector(`.writing-title a[href="${post.url}"]`);
+    const icon = title.nextElementSibling;
+    assert.equal(icon.localName, 'svg');
     const reading = page(path.join(post.url, 'index.html'));
     const template = terminal.querySelector(`#writing-${index}`).content;
-    const marks = [reading, template].map(view => {
-      assert.equal(view.querySelectorAll('article > footer a').length, 1);
-      const link = view.querySelector('article > footer.shanxi-endmark:last-child > a');
-      assert(link.querySelector('svg[aria-hidden="true"] path'));
-      assert(link.getAttribute('aria-label').trim());
-      assert.equal(new URL(link.href).protocol, 'https:');
-      return link;
-    });
-    assert(marks[0].isEqualNode(marks[1]));
+    for (const view of [reading, template]) {
+      assert.equal(view.querySelectorAll('article figure.shanxi-building').length, 1);
+      const figure = view.querySelector('article .shanxi-building');
+      assert.equal(figure.querySelector('a'), null);
+      assert(figure.querySelector('svg').isEqualNode(icon));
+      assert.match(figure.querySelector('figcaption[lang="zh-Hans"]').textContent, /^山西.+/);
+    }
+    assert(reading.querySelector('.essay-header + figure + .prose'));
     reading.defaultView.close();
   }
-  archive.defaultView.close();
+  home.defaultView.close();
   terminal.defaultView.close();
 });

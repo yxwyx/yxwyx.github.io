@@ -42,11 +42,11 @@ filesystem never accesses their local files.
 
 ## Writing
 
-Each essay closes with a small line drawing of a historic building in Shanxi.
+Each essay opens with a centered drawing of a historic building in Shanxi and a Chinese caption. A smaller drawing sits beside its title in the writing list.
 Choose the building in the post's front matter with `shanxi_building`, for
 example `yongzuo-twin-pagodas`. Posts without a selection use the Fish Pond
-Flying Bridge at Jinci Temple. To add another building, give it a bilingual
-name and a source in `_data/shanxi_buildings.yml` and place its drawing at
+Flying Bridge at Jinci Temple. To add another building, give it a Chinese
+caption and a source in `_data/shanxi_buildings.yml` and place its drawing at
 `_includes/shanxi/<key>.svg`. The article and terminal share the same drawing.
 
 ## Source layout

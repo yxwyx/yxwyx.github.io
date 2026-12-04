@@ -13,7 +13,7 @@
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary">
   <link rel="icon" href="{{ '/assets/img/favicon.png' | relative_url }}">
-  <link rel="stylesheet" href="{{ '/assets/css/terminal.css' | relative_url }}?v=12">
+  <link rel="stylesheet" href="{{ '/assets/css/terminal.css' | relative_url }}?v=13">
 </head>
 <body>
   {% include visitor-counter.html %}
@@ -47,8 +47,8 @@
       <article class="document-output">
         <h1>{{ post.title | escape }}</h1>
         <p class="muted">{{ post.date | date: '%Y-%m-%d' }}</p>
+        {% include shanxi-building.html building=post.shanxi_building %}
         {{ post.content | markdownify }}
-        {% include shanxi-endmark.html building=post.shanxi_building %}
       </article>
     </template>
   {% endfor %}

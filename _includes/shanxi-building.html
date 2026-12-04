@@ -4,8 +4,11 @@
 {%- endunless -%}
 {%- assign building = site.data.shanxi_buildings[building_key] -%}
 {%- assign drawing = building_key | prepend: 'shanxi/' | append: '.svg' -%}
-<footer class="shanxi-endmark">
-  <a href="{{ building.source | escape }}" aria-label="{{ building.name | escape }}" title="{{ building.name | escape }}">
+{%- if include.compact -%}
+  {% include {{ drawing }} %}
+{%- else -%}
+  <figure class="shanxi-building">
     {% include {{ drawing }} %}
-  </a>
-</footer>
+    <figcaption lang="zh-Hans">{{ building.caption | escape }}</figcaption>
+  </figure>
+{%- endif -%}

@@ -505,12 +505,9 @@ button:focus-visible,a:focus-visible,input:focus-visible {
   text-align:left;
 }
 
-.document-output .shanxi-endmark { margin-top: 1.15rem; }
-.document-output .shanxi-endmark a { display: inline-flex; border: 0; color: var(--dim); }
-.document-output .shanxi-endmark a:hover, .document-output .shanxi-endmark a:focus-visible {
-  background: transparent;
-  color: var(--bright);
-}
+.document-output .shanxi-building { margin: 1.5rem auto; text-align: center; color: var(--dim); }
+.document-output .shanxi-building svg { display: block; margin: 0 auto .4rem; }
+.document-output .shanxi-building figcaption { font-size: .8rem; }
 
 .document-output img {
   max-width:100%;
