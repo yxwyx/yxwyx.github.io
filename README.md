@@ -40,6 +40,15 @@ command history; Ctrl+L clears the screen; `!!` repeats the last command.
 No shell commands execute on the visitor's computer, and the virtual
 filesystem never accesses their local files.
 
+## Writing
+
+Each essay closes with a small line drawing of a historic building in Shanxi.
+Choose the building in the post's front matter with `shanxi_building`, for
+example `yongzuo-twin-pagodas`. Posts without a selection use the Fish Pond
+Flying Bridge at Jinci Temple. To add another building, give it a bilingual
+name and a source in `_data/shanxi_buildings.yml` and place its drawing at
+`_includes/shanxi/<key>.svg`. The article and terminal share the same drawing.
+
 ## Source layout
 
 - `_layouts/reading.html` serves the homepage, writing archive, and posts.

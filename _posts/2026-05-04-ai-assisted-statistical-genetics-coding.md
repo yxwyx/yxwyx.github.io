@@ -1,5 +1,6 @@
 ---
 layout: post
+shanxi_building: yongzuo-twin-pagodas
 title: "AI Agents in Statistical Genetics Coding: A Practical Guide"
 date: 2026-05-04
 last_modified_at: 2026-12-04

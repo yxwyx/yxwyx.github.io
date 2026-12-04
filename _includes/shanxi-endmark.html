@@ -1,0 +1,11 @@
+{%- assign building_key = include.building -%}
+{%- unless site.data.shanxi_buildings[building_key] -%}
+  {%- assign building_key = 'jinci-flying-bridge' -%}
+{%- endunless -%}
+{%- assign building = site.data.shanxi_buildings[building_key] -%}
+{%- assign drawing = building_key | prepend: 'shanxi/' | append: '.svg' -%}
+<footer class="shanxi-endmark">
+  <a href="{{ building.source | escape }}" aria-label="{{ building.name | escape }}" title="{{ building.name | escape }}">
+    {% include {{ drawing }} %}
+  </a>
+</footer>

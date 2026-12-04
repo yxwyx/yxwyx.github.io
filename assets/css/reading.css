@@ -54,6 +54,9 @@ h1 { font: 550 clamp(2.25rem, 5.5vw, 3.35rem)/1.15 var(--mono); letter-spacing: 
 .essay-link { display: block; font-size: clamp(1.18rem, 3vw, 1.45rem); font-weight: 570; line-height: 1.35; }
 .writing-list p { margin-top: .45rem; color: var(--muted); }
 .essay { max-width: 68ch; margin-inline: auto; }
+.shanxi-endmark { margin-block-start: 1.15rem; }
+.shanxi-endmark a { display: inline-flex; color: var(--muted); }
+.shanxi-endmark a:hover, .shanxi-endmark a:focus-visible { color: var(--ink); }
 .essay-header { border-bottom: 1px solid var(--line); padding-bottom: 1.5rem; }
 .essay h1 { font-size: clamp(2rem, 4.8vw, 2.8rem); text-wrap: balance; overflow-wrap: break-word; }
 .prose { font-size: clamp(1.0625rem, 1.8vw, 1.125rem); line-height: 1.72; overflow-wrap: break-word; }

@@ -1,5 +1,6 @@
 ---
 layout: post
+shanxi_building: jinci-flying-bridge
 title: "The Cognitive Siphoning Effect of AI"
 date: 2026-12-04
 tags: [AI, statistical genetics, reflection]

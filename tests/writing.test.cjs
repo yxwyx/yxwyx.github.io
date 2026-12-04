@@ -27,10 +27,33 @@ test('writing is browsable from the generated homepage and archive without runni
   for (const doc of documents) {
     assert.equal(doc.querySelector('body > header').textContent.trim(), 'Terminal');
     assert.deepEqual(
-      [...doc.querySelectorAll('body > header a, body > footer a, .essay > footer a')].map(a => a.getAttribute('href')),
+      [...doc.querySelectorAll('body > header a, body > footer a')].map(a => a.getAttribute('href')),
       ['/terminal/']
     );
     assert(!doc.querySelector('#command-form'));
     doc.defaultView.close();
   }
+});
+
+test('each essay ends with one linked Shanxi drawing in both reading views', () => {
+  const archive = page('musings.html');
+  const terminal = page('terminal/index.html');
+  assert.equal(archive.querySelector('.shanxi-endmark'), null);
+  const posts = JSON.parse(terminal.querySelector('#portfolio-data').textContent).posts;
+  for (const [index, post] of posts.entries()) {
+    const reading = page(path.join(post.url, 'index.html'));
+    const template = terminal.querySelector(`#writing-${index}`).content;
+    const marks = [reading, template].map(view => {
+      assert.equal(view.querySelectorAll('article > footer a').length, 1);
+      const link = view.querySelector('article > footer.shanxi-endmark:last-child > a');
+      assert(link.querySelector('svg[aria-hidden="true"] path'));
+      assert(link.getAttribute('aria-label').trim());
+      assert.equal(new URL(link.href).protocol, 'https:');
+      return link;
+    });
+    assert(marks[0].isEqualNode(marks[1]));
+    reading.defaultView.close();
+  }
+  archive.defaultView.close();
+  terminal.defaultView.close();
 });
