@@ -508,6 +508,8 @@ button:focus-visible,a:focus-visible,input:focus-visible {
 .document-output .shanxi-building { margin: 1.5rem auto; text-align: center; color: var(--dim); }
 .document-output .shanxi-building svg { display: block; margin: 0 auto .4rem; }
 .document-output .shanxi-building figcaption { font-size: .8rem; }
+.document-output .essay-seal { margin: 1.35em 0 0; min-height: 46px; }
+.document-output .essay-seal img { display: block; filter: brightness(1.45); }
 
 .document-output img {
   max-width:100%;

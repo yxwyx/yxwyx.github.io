@@ -49,6 +49,10 @@ Flying Bridge at Jinci Temple. To add another building, give it a Chinese
 caption and a source in `_data/shanxi_buildings.yml` and place its drawing at
 `_includes/shanxi/<key>.svg`. The article and terminal share the same drawing.
 
+Essays close with the 臨／猗 paired seal by default. Set `essay_seal: cunyi`
+in a post's front matter to use the 存疑 seal. Both transparent PNG originals
+are kept in `assets/img/seals/` at four times their display size.
+
 ## Source layout
 
 - `_layouts/reading.html` serves the homepage, writing archive, and posts.
