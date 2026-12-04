@@ -4,7 +4,7 @@ title: "AI Agents in Statistical Genetics Coding: A Practical Guide"
 date: 2026-05-04
 last_modified_at: 2026-12-04
 tags: [AI, statistical genetics, coding, tutorial]
-excerpt: "A practical guide to integrating AI coding agents — Copilot, Claude Code, Codex, and others — into statistical genetics workflows, including safeguards for sensitive genomic data."
+excerpt: "A practical guide to integrating AI coding agents into statistical genetics workflows"
 ---
 
 Statistical genetics is a coding-intensive field. On any given day you might be writing R scripts for quality control, building GWAS pipelines in Python, submitting batch jobs to an HPC cluster, or debugging statistical models — across projects spanning GWAS meta-analysis, whole-genome sequencing, rare variant association testing, and functional genomics.
