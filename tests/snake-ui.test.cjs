@@ -3,7 +3,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),{JSDOM}=require('jsdom');
 const root=path.resolve(__dirname,'..'),build=process.env.SITE_BUILD_DIR||path.join(root,'_site');
 function boot(t,query=''){
-  const dom=new JSDOM(fs.readFileSync(path.join(build,'index.html'),'utf8'),{url:'http://localhost/'+query,runScripts:'outside-only'});
+  const dom=new JSDOM(fs.readFileSync(path.join(build,'terminal/index.html'),'utf8'),{url:'http://localhost/terminal/'+query,runScripts:'outside-only'});
   t.after(()=>dom.window.close());const w=dom.window,d=w.document;let frame,world;
   w.matchMedia=()=>({matches:false});w.HTMLElement.prototype.scrollIntoView=function(){};
   w.HTMLCanvasElement.prototype.getContext=()=>new Proxy({},{get:()=>()=>{},set:()=>true});

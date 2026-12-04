@@ -1,0 +1,12 @@
+<ul class="writing-list">
+  {% assign count = include.limit | default: include.posts.size %}
+  {% for post in include.posts limit:count %}
+  <li>
+    <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d, %Y" }}</time>
+    <div>
+      <a class="essay-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
+      <p>{{ post.excerpt | strip_html | strip | escape }}</p>
+    </div>
+  </li>
+  {% endfor %}
+</ul>

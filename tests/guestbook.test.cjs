@@ -2,8 +2,8 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),{JSDOM}=require('jsdom');
 const root=path.resolve(__dirname,'..'),build=process.env.SITE_BUILD_DIR||path.join(root,'_site');
-function boot(t,url='/'){
-  const file=url.startsWith('/guestbook.html')?'guestbook.html':'index.html';
+function boot(t,url='/terminal/'){
+  const file=url.startsWith('/guestbook.html')?'guestbook.html':'terminal/index.html';
   const dom=new JSDOM(fs.readFileSync(path.join(build,file),'utf8'),{url:'https://www.yuxuanwang.org'+url,runScripts:'outside-only'});
   t.after(()=>dom.window.close());const w=dom.window,d=w.document;
   w.matchMedia=()=>({matches:false});w.HTMLElement.prototype.scrollIntoView=function(){};
@@ -31,7 +31,7 @@ test('widget loads without a cross-origin API precheck; retry uses one fixed dis
   b.w.dispatchEvent(new b.w.MessageEvent('message',{origin:'https://giscus.app',source:frame.contentWindow,data:{giscus:{error:'unavailable'}}}));assert.equal(dialog.querySelector('.giscus script'),null);assert.equal(dialog.querySelector('.guestbook-actions button').hidden,false);
 });
 test('guestbook page and hash route open the same public discussion',async t=>{
-  for(const route of ['/guestbook.html','/#guestbook']){const b=boot(t,route);await b.wait();assert(b.d.querySelector('.guestbook-dialog').open);assert.equal(b.d.querySelector('.guestbook-actions a').href,'https://github.com/yxwyx/yxwyx.github.io/discussions/25');}
+  for(const route of ['/guestbook.html','/terminal/#guestbook']){const b=boot(t,route);await b.wait();assert(b.d.querySelector('.guestbook-dialog').open);assert.equal(b.d.querySelector('.guestbook-actions a').href,'https://github.com/yxwyx/yxwyx.github.io/discussions/25');}
 });
 test('a blocked embed script preserves the GitHub link and allows retry',async t=>{
   const b=boot(t);b.run('guestbook');await b.wait();const dialog=b.d.querySelector('.guestbook-dialog');dialog.querySelector('.giscus script').dispatchEvent(new b.w.Event('error'));

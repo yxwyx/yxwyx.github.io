@@ -22,8 +22,8 @@ not sufficient. The tests also accept a downloaded Pages build via
 
 The interactive portfolio uses `_layouts/terminal.html`,
 `assets/css/terminal.css`, `assets/js/terminal.js`, and the virtual filesystem
-in `assets/js/terminal-fs.js`. The homepage starts
-with an empty prompt; visitors reveal content using `help`, `whoami`,
+in `assets/js/terminal-fs.js`. The writing homepage lists recent essays and links to Google Scholar.
+The terminal at `/terminal/` starts with an empty prompt; visitors reveal content using `help`, `whoami`,
 `research`, `research 1`, `papers`, `about`, `musings`, `talks`, `teaching`,
 `news`, and `contact`. `clear` resets the screen, and `theme amber`,
 `theme green`, or `theme white` changes the phosphor color. Tab completes
@@ -42,9 +42,9 @@ filesystem never accesses their local files.
 
 ## Source layout
 
-- `_layouts/terminal.html` is the shared page shell; page, wide, and post layouts
-  wrap it for existing URLs.
-- `assets/css/terminal.css` is the site's stylesheet. The standalone slide deck
+- `_layouts/reading.html` serves the homepage, writing archive, and posts.
+  `_layouts/terminal.html` serves the interactive terminal and portfolio pages.
+- `assets/css/reading.css` and `assets/css/terminal.css` style their respective layouts. The standalone slide deck
   contains its own styles and navigation, without external runtime dependencies.
 - `assets/js/` contains the terminal, virtual filesystem, content catalog,
   Vim reader, and tank game.
@@ -80,7 +80,8 @@ Paper routes use DOIs; talk IDs live in `_data/talks.yml` and should remain stab
 when editing titles. `open research/gwas` and Tab completion also open items.
 Links use the current origin, so local demos stay local and deployed links use
 the live site's domain. Browser back/forward restores the selected content.
-A homepage without a route still starts with an empty prompt.
+Legacy homepage bookmarks for essays open their reading pages. Other terminal
+routes and game or reader links still open in the terminal.
 
 ## Input and Vim reader
 
@@ -146,7 +147,7 @@ not publish the website.
 ## DNA Snake
 
 Run `games` to choose a game, `snake` to open DNA Snake, or visit `/?play=snake`.
-The homepage keeps its single Tank shortcut. Snake uses arrows, WASD, HJKL,
+The terminal keeps its Tank shortcut. Snake uses arrows, WASD, HJKL,
 touch arrows or swipes; P pauses and Escape exits. Focus returns to the terminal.
 The A/T/C/G sequence grows with each pickup; speed increases every five pickups.
 Best scores stay in browser-local storage. This is an arcade game, not a biological simulation.
@@ -188,8 +189,7 @@ This project is licensed under [Creative Commons Zero v1.0 Universal](https://gi
 
 Run `guestbook`, visit `/guestbook.html`, or use `/#guestbook`.
 One fixed GitHub Discussion stores all messages; the public identifiers are in
-`_config.yml`. The homepage remains empty and loads no guestbook service until
-opened. GitHub sign-in is required to post. Moderation happens in the repository's
+`_config.yml`. The guestbook service loads when the visitor opens it. GitHub sign-in is required to post. Moderation happens in the repository's
 Discussions area. The website holds no posting token and does not store messages.
 
 Embedded comments require the [giscus GitHub app](https://github.com/apps/giscus)

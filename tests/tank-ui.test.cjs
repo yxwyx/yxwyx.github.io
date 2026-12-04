@@ -6,7 +6,7 @@ const {JSDOM}=require('jsdom');
 const root=path.resolve(__dirname,'..');
 const build=process.env.SITE_BUILD_DIR||path.join(root,'_site');
 function boot(t,route=''){
-  const dom=new JSDOM(fs.readFileSync(path.join(build,'index.html'),'utf8'),{url:'http://localhost/'+route,runScripts:'outside-only'});
+  const dom=new JSDOM(fs.readFileSync(path.join(build,'terminal/index.html'),'utf8'),{url:'http://localhost/terminal/'+route,runScripts:'outside-only'});
   t.after(()=>dom.window.close());
   const w=dom.window,d=w.document;let frame,world;
   w.matchMedia=()=>({matches:false});w.HTMLElement.prototype.scrollIntoView=function(){};

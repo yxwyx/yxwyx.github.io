@@ -68,9 +68,9 @@ test('published giscus config matches the canonical origin and rejects lookalike
   }finally{dom.window.close();}
 });
 test('each generated page eagerly loads exactly one image counter without enabling third-party analytics scripts',()=>{
-  const home=new JSDOM(fs.readFileSync(path.join(build,'index.html'),'utf8'));
-  const config=JSON.parse(home.window.document.getElementById('portfolio-data').textContent).visitors;
-  home.window.close();
+  const terminal=new JSDOM(fs.readFileSync(path.join(build,'terminal/index.html'),'utf8'));
+  const config=JSON.parse(terminal.window.document.getElementById('portfolio-data').textContent).visitors;
+  terminal.window.close();
   assert.equal(config.url,'https://mapmyvisitors.com/web/1c4b3');
   for(const file of htmlFiles(build)){
     const dom=new JSDOM(fs.readFileSync(file,'utf8'));

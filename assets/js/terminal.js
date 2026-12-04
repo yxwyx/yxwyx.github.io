@@ -104,7 +104,7 @@
     return copy.textContent.replace(/\s+/g,' ').trim();
   }
   function routeURL(key) {
-    var url=new URL(data.home||'/',location.origin);
+    var url=new URL(data.terminalUrl,location.origin);
     url.hash=key.split('/').map(encodeURIComponent).join('/');return url.href;
   }
   function routeLink(parent,label,key) {
@@ -359,9 +359,9 @@
   var initial={'/research.html':'research','/publications.html':'papers','/musings.html':'musings','/presentations.html':'talks','/teaching.html':'teaching','/guestbook.html':'guestbook'}[data.page];
   if(data.page.indexOf('/musings/')===0)initial='read';
   if(data.page==='/research.html' && location.hash){initial='research '+({'#gwas':'1','#wgs':'2','#methods':'3'}[location.hash] || '');}
-  if(data.page==='/' && location.hash==='#about')initial='about';
-  if(data.page==='/' && location.hash==='#news')initial='news';
-  if(data.page==='/' && location.hash==='#guestbook')initial='guestbook';
+  if(data.page==='/terminal/' && location.hash==='#about')initial='about';
+  if(data.page==='/terminal/' && location.hash==='#news')initial='news';
+  if(data.page==='/terminal/' && location.hash==='#guestbook')initial='guestbook';
   var play=new URLSearchParams(location.search).get('play');
   if(play==='tank'||play==='snake')initial=play;
   var readerFile=new URLSearchParams(location.search).get('read');

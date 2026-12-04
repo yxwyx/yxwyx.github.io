@@ -1,11 +1,16 @@
 ---
-layout: terminal
+layout: reading
 title: Yuxuan Wang
-description: Yuxuan Wang is a statistical geneticist and Postdoctoral Fellow at Amgen, working with Pradeep Natarajan. Explore research in human genetics and cardiometabolic traits.
+description: Essays by Yuxuan Wang on statistical genetics, AI, and the practice of research.
 ---
 
-# Yuxuan Wang
+<header class="home-intro">
+  <h1>{{ site.title | escape }}</h1>
+  <p class="byline">Statistical geneticist · {{ site.position }} at {{ site.affiliation }}</p>
+  <p class="intro">I study how genetic variation shapes blood lipid levels. Here I write about genetics, AI, and the day-to-day work of doing science.</p>
+</header>
 
-{% include terminal-about.md %}
-
-[Research](/research.html) · [Publications](/publications.html) · [Musings](/musings.html) · [Presentations](/presentations.html) · [Guestbook](/guestbook.html)
+<section aria-labelledby="latest-writing">
+  <h2 id="latest-writing">Latest writing</h2>
+  {% include writing-list.html posts=site.posts limit=4 %}
+</section>
