@@ -32,13 +32,10 @@ a:hover { color: var(--accent); }
 .visitor-counter { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); }
 .wrap { width: min(52rem, calc(100% - 2.5rem)); margin-inline: auto; }
 .masthead { border-bottom: 1px solid var(--line); }
-.masthead-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .65rem; }
-.home-mark, nav, .byline, .writing-list time { font-family: var(--mono); }
-.home-mark { font-size: 1.45rem; font-weight: 600; letter-spacing: -.06em; color: var(--accent); }
-.masthead a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.masthead-inner { display: flex; justify-content: flex-end; padding-block: .65rem; }
+.masthead-inner, .byline, .writing-list time { font-family: var(--mono); }
+.masthead a { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; text-decoration: none; }
 .masthead a:hover { text-decoration: underline; }
-nav a { gap: .28em; font-size: .875rem; }
-nav span { color: var(--accent); }
 .reading-main { padding-block: clamp(2rem, 6vw, 4.25rem) 2rem; }
 h1 { font: 550 clamp(2.25rem, 5.5vw, 3.35rem)/1.15 var(--mono); letter-spacing: -.055em; }
 .home-intro { margin-bottom: clamp(2.25rem, 5vw, 3.25rem); }

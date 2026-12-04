@@ -2,70 +2,69 @@
 layout: post
 title: "AI Agents in Statistical Genetics Coding: A Practical Guide"
 date: 2026-05-04
+last_modified_at: 2026-12-04
 tags: [AI, statistical genetics, coding, tutorial]
-excerpt: "A practical guide to integrating AI coding agents — Copilot, Claude Code, Codex, and others — into statistical genetics research workflows, including tips for handling sensitive genomic data."
+excerpt: "A practical guide to integrating AI coding agents — Copilot, Claude Code, Codex, and others — into statistical genetics workflows, including safeguards for sensitive genomic data."
 ---
 
 Statistical genetics is a coding-intensive field. On any given day you might be writing R scripts for quality control, building GWAS pipelines in Python, submitting batch jobs to an HPC cluster, or debugging statistical models — across projects spanning GWAS meta-analysis, whole-genome sequencing, rare variant association testing, and functional genomics.
 
-Over the past year, AI coding agents have fundamentally changed how I work. This post covers the tools I use, the concepts that make them effective, and practical patterns for statistical genetics specifically, including how to work safely with sensitive genomic data.
+AI coding agents have reshaped how I work. This guide covers the tools I use, the concepts that make them effective, and practical patterns for statistical genetics — including how to work safely with sensitive genomic data.
 
 <p style="margin: 1.2em 0 0.5em"><a href="/assets/slides/ai-workflow-slides.html" target="_blank" rel="noopener" style="display:inline-block; background:#0f4d92; color:#fff; padding:6px 16px; border-radius:4px; text-decoration:none; font-size:0.88rem; font-family:sans-serif">&#9654; View as slides</a> <span style="font-size:0.82rem; color:#666; font-family:sans-serif">— 20-slide deck for lab meetings</span></p>
 
 ## Institutional compliance
 
-Before listing the tools: **if you work at MGB or the Broad Institute, GitHub Copilot is currently the only AI coding tool approved under both institutions' data governance policies**, covered by the Microsoft enterprise agreement. Claude Code, Codex, and other third-party tools operate under personal subscriptions and have not been cleared under either institutional agreement — including Broad.
+Before picking a tool, check with your institution's IT or compliance team. In academic and clinical research settings, enterprise-licensed tools — such as GitHub Copilot under an institutional Microsoft or GitHub agreement — are often cleared for research use, whereas personal-subscription tools typically require separate compliance review before you use them in institutional environments.
 
-This does not mean those tools are unsafe by design — it means they have not gone through institutional review. Until that changes, use Copilot for any work in these institutional environments.
-
-If you work at another institution, check with your IT or compliance team before using any AI tool in a research context. The core question to ask: *Is this tool covered by an enterprise agreement that includes a BAA (Business Associate Agreement) or equivalent data governance terms?*
+Lack of institutional approval does not mean a tool is inherently unsafe — only that it has not completed formal review under an enterprise agreement. The core question to ask before adopting any AI tool: *Is this tool covered by an enterprise agreement with a BAA (Business Associate Agreement) or equivalent data governance terms?*
 
 ## The AI toolkit
 
 ### VS Code: the hub
 
-All my AI tools live inside VS Code, which I use both locally and via remote SSH to cluster head nodes. This makes the IDE the natural integration point.
+All of my AI tools live inside VS Code, which I run both locally and over remote SSH on cluster head nodes. Keeping everything in the IDE makes it the natural integration point.
 
 ### GitHub Copilot
 
-GitHub Copilot is available through institutional and enterprise GitHub licenses — check with your institution's IT department. If you're at a research university or major institute, there's a good chance it's already covered. This makes it the lowest-friction entry point.
+GitHub Copilot is often already covered by university or institute GitHub enterprise licenses, making it the lowest-friction place to start. Check with your IT department before paying out of pocket.
 
-Copilot in VS Code has come a long way. The **Copilot Chat** panel now does most of what you'd get from a dedicated AI CLI: it can read files, make edits, run terminal commands, and work through multi-step tasks in your project. Recent additions make it especially useful:
+Copilot inside VS Code goes well beyond inline autocomplete. **Copilot Chat** covers most of what a dedicated AI CLI offers: reading files, editing across a repo, running terminal commands, and executing multi-step tasks. Three features are especially useful:
 
-- **Autopilot mode** runs tasks end-to-end without asking for approval on every step. VS Code added configurable approval levels — including an "approve all" option — so you can let the agent run uninterrupted, similar to using a CLI tool.
-- **Auto model** lets the agent self-select the best model for each task. The pool includes Claude models, Codex, and Gemini. This is genuinely useful: simpler tasks route to faster, cheaper models, while complex reasoning gets a capable one. Copilot claims this delivers around 10% cost savings, though part of that may simply be cheaper models handling easier tasks.
-- **Local models** are also supported — Qwen and custom endpoints if you have them. Open-source models have caught up substantially for routine tasks: boilerplate generation, simple refactoring, format conversions. They may be a few months behind on complex reasoning, but "a few months behind the best" is often fine for everyday research coding.
+- **Autopilot mode** runs tasks end-to-end without pausing for approval at every step. Configurable approval levels — including an "approve all" option — let it operate much like a CLI agent.
+- **Auto model** routes each task to an appropriate model from a pool spanning Anthropic (Claude), OpenAI (Codex/GPT), and Google (Gemini). Routine steps go to faster, cheaper models while harder reasoning goes to stronger ones.
+- **Local models** (such as Qwen or custom endpoints) are supported as well. Open-source models handle boilerplate, simple refactoring, and format conversions reliably; even when they trail frontier models slightly on complex reasoning, they are more than capable for everyday research code.
 
-**One important billing note**: starting June 1, 2026, [GitHub Copilot is moving to usage-based billing](https://github.blog/news-insights/company-news/github-copilot-is-moving-to-usage-based-billing/), replacing premium requests with GitHub AI Credits. It is worth checking with your institution's IT or finance team whether the enterprise agreement covers this or whether individual costs will change.
+**Billing note**: [GitHub Copilot moved to usage-based billing in June 2026](https://github.blog/news-insights/company-news/github-copilot-is-moving-to-usage-based-billing/), replacing legacy premium requests with GitHub AI Credits (more on managing costs below). Confirm with your IT or finance team how your enterprise agreement handles credit allowances and overages.
 
 ### Claude Code
 
-Claude Code is a terminal-first AI coding agent from Anthropic. I use it as a personal subscription alongside Copilot. It operates in your shell, can read and write files across your project, run commands, and maintain context about your entire codebase. Its strength is in extended, multi-step tasks where having the full project context matters.
+Claude Code is Anthropic's terminal-first coding agent, which I use on a personal subscription alongside Copilot. It lives in your shell, reads and edits files across the repo, runs commands, and holds whole-project context — making it particularly strong for extended, multi-step work.
 
-Claude Code introduces a few concepts worth knowing even if you use other agents, because the ideas transfer:
+Even if you use another agent, four concepts from Claude Code are worth understanding because the same patterns carry over:
 
-- **Memory**: persistent context that carries across sessions — your project structure, conventions, HPC environment details, which packages you prefer. You don't re-explain your setup every time.
-- **Skills**: reusable, domain-specific capabilities you can invoke by name. Think of them as encoded expertise for recurring task types.
-- **Hooks**: automated actions triggered by events — for example, running a linter after every file edit, or checking that a generated SLURM script has valid memory and partition settings before submission.
-- **Multi-agents**: spawning parallel agents to explore different parts of a codebase or documentation simultaneously, with results feeding back into the main task.
+- **Memory**: persistent context across sessions — your directory layout, HPC environment, conventions, and preferred packages — so you stop re-explaining your setup.
+- **Skills**: reusable, domain-specific workflows invoked by name; essentially encoded playbooks for recurring tasks.
+- **Hooks**: event-driven automation, such as running a linter after every edit or validating memory and partition flags in a SLURM script before submission.
+- **Multi-agents**: parallel sub-agents that explore different parts of a codebase or documentation simultaneously and report back to the main thread.
 
 ### Other tools
 
-I use **Codex** for quick one-off generation and explaining unfamiliar code, and **Gemini** when I need a large context window — processing long documentation, comparing multiple pipeline scripts, or working with lengthy summary statistics files.
+I turn to **Codex** for quick one-off code generation and explaining unfamiliar scripts, and **Gemini** when I need a large context window — digesting long documentation, comparing multiple pipeline scripts, or inspecting lengthy summary-statistic outputs.
 
 ## Setting up your agent for success: the context file
 
-The single most impactful thing you can do before using any AI agent on a research project is give it explicit context about your environment. For Claude Code, this is a `CLAUDE.md` file at the project root. Copilot and other tools have equivalents (`.github/copilot-instructions.md` for Copilot, `AGENTS.md` for some others).
+The highest-leverage step you can take before unleashing an AI agent on a research repo is giving it explicit project context. Claude Code reads a `CLAUDE.md` file at the project root; Copilot uses `.github/copilot-instructions.md`, and several other tools look for `AGENTS.md`.
 
-A good context file tells the agent:
-- What the project is about scientifically
-- Where things live (data directories, code directories, output paths)
-- What environment it's running in (HPC scheduler, node types, container runtime)
-- What tools and packages you use and prefer
-- What coding conventions to follow
-- What to avoid
+A good context file covers:
+- The scientific goal of the project
+- Directory layout (reference data, code, intermediates, outputs)
+- Compute environment (HPC scheduler, node types, container runtime)
+- Preferred tools and packages
+- Coding conventions
+- Pitfalls to avoid
 
-Here's an example from one of my active projects:
+Here is an example from one of my active projects:
 
 ```markdown
 ## Scientific Focus
@@ -77,10 +76,10 @@ Here's an example from one of my active projects:
 
 - Pipeline: limma differential expression → gene-level effect sizes →
   burden correlation → plots
-- Key directories: ref_data/ (reference), results/ (per-analysis outputs),
-  data/ (intermediate), results/
+- Key directories: ref_data/ (reference), data/ (intermediate),
+  results/ (per-analysis outputs)
 
-## HPC Environment (UGER / Grid Engine)
+## HPC Environment (Grid Engine / SGE)
 
 - Submit jobs with qsub; interactive sessions with qrsh
 - GPU jobs require three flags: -l gpu=1, -l os=RedHat8, -hard
@@ -101,96 +100,97 @@ Here's an example from one of my active projects:
 
 ## Coding Standards
 
-- R is primary; use data.table and apply family over loops
+- R is primary; use data.table and the apply family over loops
 - Scripts must be self-contained with explicit seeds
 - Keep commit messages ≤ 5 words
 ```
 
-This kind of file turns generic AI suggestions into project-aware ones. The agent knows to write `data.table::fread` not `read.csv`, to target your specific scheduler not a generic one, to use `podman` not `docker`, and to reference ENSG IDs in any gene-level code. It takes twenty minutes to write and saves hours of corrections.
+This turns generic suggestions into project-aware code. The agent reaches for `data.table::fread` instead of `read.csv`, writes Grid Engine directives instead of generic SLURM headers, uses `podman` instead of `docker`, and defaults to ENSG IDs. Twenty minutes up front saves hours of cleanup later.
 
 ## The workflow: Explore, Plan, Implement, Commit
 
-Regardless of which AI tool you use, this four-phase pattern produces better results than jumping straight to "write me a script."
+Whatever tool you use, a four-phase loop consistently beats jumping straight to "write me a script."
 
 ### Explore
 
-Before writing code, let the agent understand what already exists. Point it at your project and ask it to find existing implementations, read relevant documentation, or understand how a previous analysis was structured. This prevents reinventing the wheel and ensures new code is consistent with the rest of the project.
+Have the agent inspect what already exists before writing a line of code. Point it to prior scripts, documentation, and environment files so it builds on your conventions instead of reinventing them.
 
 ```
-# Example prompt to an agent
+# Example prompt
 "I need to run a rare variant burden test on TOPMed data.
-Search this project for any existing STAAR or SKAT scripts.
-Check the renv lockfile for which R packages are installed.
+Search this project for existing STAAR or SKAT scripts.
+Check the renv lockfile to see which R packages are installed.
 Look at how previous analyses handled variant annotation."
 ```
 
 ### Plan
 
-Before writing code, outline the approach. What are the inputs and outputs? Which existing functions can be reused? What edge cases matter — missing phenotype data, multi-allelic variants, related individuals? For statistical genetics work, this step is especially important because a subtle mistake in variant filtering or covariate adjustment can invalidate an entire analysis.
+Map out the approach before writing code: inputs, outputs, reusable functions, and edge cases such as missing phenotypes, multi-allelic variants, or related individuals. In statistical genetics, a quiet bug in variant filtering or covariate adjustment can invalidate an entire run.
 
-Most AI agents support a plan-first mode. Use it. Review the plan before any code is written.
+Most agents offer a dedicated plan mode — use it, and review the plan before letting the agent edit anything.
 
 ### Implement
 
-Write code with the agent's assistance. At this stage it has context from exploration and planning, so suggestions are project-aware. Tips:
+With exploration and planning in context, the agent's code becomes much sharper. A few habits help:
 
-- Be specific about statistical methods. "Run a burden test" is too vague. "Run STAAR-O with MAF < 0.01, adjusting for age, sex, and the first 10 PCs, looping over all annotated genes on chr22" is actionable.
-- Let the agent handle boilerplate: SLURM/UGER headers, argument parsing, logging, file-path handling.
-- Stay involved in the statistics. The agent can implement any method you name; choosing the right method requires your domain expertise.
+- **Specify the statistics precisely.** "Run a burden test" is too vague. "Run STAAR-O with MAF < 0.01, adjusting for age, sex, and the first 10 PCs, looping over all annotated genes on chr22" gives the agent what it needs.
+- **Offload the boilerplate:** SLURM/SGE headers, CLI argument parsing, logging, and path handling.
+- **Own the methodology.** The agent can code up any method you name; picking the right one still requires your statistical judgment.
 
 ### Commit
 
-Review the diff, run a sanity check, and commit. A good agent writes a concise commit message, checks that no hardcoded local paths leaked into the script, and verifies the `.gitignore` excludes data files.
+Inspect the diff, run a sanity check, and commit. A well-configured agent can draft a concise commit message, verify that no hardcoded local paths slipped in, and confirm `.gitignore` still excludes data files.
 
 ## Approval settings: keeping the agent out of dangerous territory
 
-AI agents are most useful when they can act autonomously — reading files, running code, making edits — without you approving every keystroke. But unconstrained autonomy is also how things go wrong: an agent that can delete files, overwrite data, or push to a remote repository without asking can cause damage that is hard or impossible to undo. Approval settings let you define exactly where the agent acts freely and where it stops and asks.
+Agents shine when they can read files, run commands, and make edits without interrupting you on every keystroke. Unchecked autonomy, however, invites costly mistakes: deleted files, overwritten outputs, or accidental pushes to a remote repo. Approval settings draw the boundary between what the agent can do freely and where it must stop and ask.
 
 ### Copilot agent approval settings in VS Code
 
-The core setting is `chat.permissions.default`, which takes one of three values:
+The main switch is `chat.permissions.default`, which accepts three values:
 
-- **`default`** (Default Approvals): the agent pauses and asks before running terminal commands or modifying files. Safest, and the right starting point for new tasks.
-- **`autopilot`**: auto-approves all tool calls and runs until task completion without pausing. Use this only for well-scoped tasks after you have reviewed the plan.
-- **`autoApprove`**: bypasses approvals entirely. Avoid this in research environments — it disables the safety net with no granular control.
+- **`default`**: pauses and asks before running terminal commands or editing files. Safest, and the right baseline for new tasks.
+- **`autopilot`**: auto-approves tool calls until the task finishes. Reserve this for tightly scoped tasks after you have signed off on a plan.
+- **`autoApprove`**: bypasses approvals entirely. Avoid this in research environments — it removes the safety net without granular controls.
 
-Beyond the top-level mode, VS Code exposes per-category controls that give you more precision:
+For finer control, VS Code exposes per-category settings:
 
 ```json
 // settings.json
 {
-  // auto-approve only safe, read-only commands; rm and curl still prompt
+  // auto-approve only safe commands; rm and curl still prompt
   "chat.tools.terminal.autoApprove": ["ls", "cat", "head", "grep", "Rscript", "plink2"],
 
-  // only allow edits inside src/ and scripts/ without asking
+  // allow unprompted edits only inside src/ and scripts/
   "chat.tools.edits.autoApprove": ["src/**", "scripts/**"],
 
-  // cap how many steps an agent can take before stopping (default: 25)
+  // cap steps before the agent stops and hands back control (default: 25)
   "chat.agent.maxRequests": 25,
 
-  // block the agent from making outbound calls to external domains
+  // block outbound calls to unexpected external domains
   "chat.agent.deniedNetworkDomains": ["*"],
   "chat.agent.allowedNetworkDomains": ["api.anthropic.com", "api.openai.com"]
 }
 ```
 
-`maxRequests` is an underused setting — it acts as a runaway-prevention mechanism. If an agent gets into a loop or starts doing more than you expected, it will stop at 25 steps and hand control back to you. For exploratory tasks raise it; for well-defined ones leave it at the default.
+`maxRequests` is an underrated guardrail against runaway loops: if an agent spins out or drifts past scope, it stops at 25 steps and hands control back. Raise it for open-ended exploration; leave it at the default for well-defined tasks.
 
-The network domain filtering (`chat.agent.deniedNetworkDomains` / `chat.agent.allowedNetworkDomains`) is particularly relevant for genomics work. Denying all domains except the model APIs means the agent cannot exfiltrate data to an unexpected endpoint, even accidentally.
+Domain filtering (`chat.agent.deniedNetworkDomains` / `chat.agent.allowedNetworkDomains`) is especially valuable in genomics. Blocking everything outside the model APIs prevents accidental data exfiltration to external endpoints.
 
-VS Code also offers a **sandbox mode** (currently preview on macOS and Linux) that runs agent shell commands in an isolated environment. Enable it with `chat.agent.sandbox.enabled: "on"` for full filesystem isolation, or `"allowNetwork"` for network access only. Worth enabling when running unfamiliar agent sessions.
+VS Code also includes a **sandbox mode** on macOS and Linux that isolates agent shell commands. Set `chat.agent.sandbox.enabled` to `"on"` for full filesystem isolation, or `"allowNetwork"` when network access is required — a sensible default for unfamiliar sessions.
 
-For separate control over the planning vs. implementation phases, two settings let you assign different models to each:
+You can also assign separate models to planning and implementation (substitute your preferred current model IDs from VS Code settings):
+
 ```json
 {
-  "chat.planAgent.defaultModel": "claude-opus-4-7",        // careful reasoning for planning
-  "github.copilot.chat.implementAgent.model": "claude-sonnet-4-6"  // faster for writing code
+  "chat.planAgent.defaultModel": "<frontier-reasoning-model>",          // deeper reasoning for planning
+  "github.copilot.chat.implementAgent.model": "<fast-coding-model>"     // faster execution for coding
 }
 ```
 
 ### Claude Code permissions
 
-Claude Code has a permission system in the project's `.claude/settings.json`:
+Claude Code configures permissions in `.claude/settings.json`:
 
 ```json
 {
@@ -211,40 +211,38 @@ Claude Code has a permission system in the project's `.claude/settings.json`:
 }
 ```
 
-`allow` entries let the agent use specific commands or write to specific paths without prompting. `deny` entries are hard blocks — the agent will not execute them even if asked. A well-written settings file for a genomics project allows running R, PLINK, and REGENIE, allows reading anywhere in the project tree, allows writing to `src/` and `scripts/`, and hard-denies any writes to the `/protected/` data directory.
+`allow` rules let the agent run specific commands or write to approved paths without prompting. `deny` rules are hard blocks — the agent cannot override them even if asked. For a genomics repo, a clean baseline allows running R, PLINK2, and REGENIE, permits reading across the repo and writing inside `src/` and `scripts/`, and hard-blocks any writes to `/protected/`.
 
-### Plan mode: the pre-flight check
+### Plan mode as a pre-flight check
 
-Both Copilot and Claude Code have a plan-before-code mode. In Copilot, select the **Plan** agent from the agent picker. In Claude Code, enable plan mode to have the agent describe what it intends to do and wait for your sign-off before writing anything.
+Beyond helping with design, plan mode (the **Plan** agent in Copilot, or plan mode in Claude Code) doubles as a safety review. Before approving a sweeping task — "refactor the QC pipeline" or "add chromosome-stratified outputs downstream" — scan the plan for:
+- Unexpected files slated for edits
+- Risky shell commands (deletions, overwrites, or external network calls)
+- Wrong assumptions about file paths or data formats
 
-For complex tasks — "refactor this entire QC pipeline," "add chromosome-stratified output to all downstream scripts" — always review the plan first. Look specifically for:
-- Files it intends to modify that you did not expect
-- Shell commands it plans to run (especially anything involving deletion, overwriting, or external network calls)
-- Assumptions about data formats or file locations that might be wrong
+Approving a plan is not a blank check: still read the diff before committing.
 
-Approving the plan does not mean blindly trusting the implementation. Review the diff after implementation, before committing.
+### Actions that should always require approval
 
-### What should always require your approval
+No matter how much autonomy you grant elsewhere, keep a human in the loop for:
 
-Regardless of settings, these actions should always stop and ask:
+- **Deletions and overwrites** — `rm`, truncating existing files, or clearing directories
+- **Remote Git actions** — `push`, `force-push`, or branch deletion
+- **Writes to protected data directories** — anywhere real genomic or phenotypic data lives
+- **External network or API calls** — anything sending data outside your environment
+- **HPC job submission** — `qsub`, `sbatch`, or similar; a misconfigured array job can burn cluster allocation and be painful to unwind
 
-- **Any deletion** — `rm`, overwriting an existing file, clearing a directory
-- **Git operations that affect remote state** — `push`, `force-push`, branch deletion
-- **Writes to protected data directories** — any path containing your actual genomic or phenotypic data
-- **External API calls** — anything that sends data outside your environment
-- **HPC job submission** — `qsub`, `sbatch`, or equivalent: a misfired array job is expensive to cancel and can hold cluster resources for hours
-
-The goal is not to make the agent slow. It is to ensure that irreversible or high-impact actions always have a human in the loop.
+The point isn't to slow the agent down — it's to ensure irreversible or high-impact actions always have a deliberate check.
 
 ## Working with sensitive genomic data
 
-This deserves its own section because the stakes are higher.
+Sensitive data raises the stakes enough to warrant its own discipline.
 
-**The core rule**: do not let AI agents read your data files directly. Genetic and health data are often subject to data use agreements (DUAs), IRB restrictions, and institutional policies. Even if the agent runs locally, the risk of data being embedded in conversation logs, sent to a remote API, or cached somewhere unexpected is real.
+**The core rule**: never let an AI agent read individual-level data files directly. Genomic and clinical datasets are governed by DUAs, IRB protocols, and institutional policies. Even with local tools, data can still end up in chat logs, remote API payloads, or unexpected caches.
 
-The practical workflow instead:
+Instead, separate metadata from data:
 
-1. **You inspect the data yourself.** Check file headers and directory structure manually:
+1. **Inspect the data yourself.** Check headers and directory structure manually:
 
    ```bash
    head -3 pheno.txt
@@ -252,160 +250,139 @@ The practical workflow instead:
    zcat variants.vcf.gz | head -20
    ```
 
-2. **Paste the metadata — not the data — into the agent.** Give it the column names, the file format, the variable descriptions, the directory tree. This is usually enough for it to write correct code.
+2. **Share only the schema and paths.** Column names, file formats, variable definitions, and directory layouts are almost always enough for the agent to write working code:
 
    ```
-   My phenotype file has these columns (tab-separated, header row):
+   My phenotype file is tab-separated with a header row:
    FID, IID, AGE, SEX, BMI, LDL, HDL, TG
-   There are ~8,000 rows. File path: /protected/topmed/pheno.txt
+   ~8,000 rows. Path: /protected/topmed/pheno.txt
 
    My genotype data is PLINK2 format (pgen/psam/pvar) at:
    /protected/topmed/geno/chr{1..22}.*
 
-   Write a REGENIE step 1 command that uses this phenotype file and
-   includes age, sex, and BMI as covariates.
+   Write a REGENIE step 1 command using this phenotype file
+   with age, sex, and BMI as covariates.
    ```
 
-3. **The agent writes code; you run it.** Review the generated script, then execute it in your own environment. The data never leaves your cluster.
+3. **Let the agent write the code; you run it.** Review the script, then execute it on your cluster. The data never leaves your controlled environment.
 
-4. **For exploratory analysis on results** (summary statistics, QQ plots, effect size distributions): these are typically non-identifiable and lower risk. Even so, check your DUA — some restrict any sharing of intermediate results.
+4. **Check your DUA before sharing aggregate results.** Summary statistics, QQ plots, and effect-size distributions are usually non-identifiable and lower risk, but some agreements restrict sharing intermediate outputs as well.
 
-This pattern lets you get full AI assistance on the hardest part (writing correct statistical code) while keeping identifiable data entirely within your controlled environment.
+This pattern preserves full AI leverage on the hardest part — writing accurate statistical code — while keeping identifiable data strictly inside your perimeter.
 
 ## Common workflows where agents shine
 
-**GWAS QC pipeline**: a sequence of PLINK2 commands for sample and variant QC — missingness, Hardy-Weinberg equilibrium, sex discrepancy, relatedness. Provide the filter criteria; the agent produces a complete, commented shell script.
-
-**Rare variant aggregation tests**: R scripts using STAAR or SKAT that read annotation files, define variant sets, specify null models, and loop over genomic regions. The boilerplate-to-logic ratio is high — ideal for agent assistance.
-
-**Visualization**: Manhattan plots, QQ plots, regional association plots, forest plots. These are `ggplot2`-heavy and benefit from inline suggestions for aesthetics and from agents that can iterate on layout.
-
-**HPC job submission**: SLURM or UGER scripts that array over chromosomes or genomic regions. The agent handles job array syntax, resource flags, output file naming — things that are easy to get wrong and expensive to debug on a busy cluster. The context file (CLAUDE.md or equivalent) that encodes your scheduler details pays off most here.
+- **GWAS QC pipelines**: chaining PLINK2 commands for sample and variant QC (missingness, Hardy-Weinberg equilibrium, sex discrepancies, relatedness). Supply the thresholds; the agent generates a clean, commented shell script.
+- **Rare variant aggregation tests**: STAAR or SKAT scripts in R that load annotations, define variant sets, fit null models, and iterate across genomic regions. The high boilerplate-to-logic ratio makes this ideal territory for agents.
+- **Visualization**: Manhattan, QQ, regional association, and forest plots. Heavy `ggplot2` styling is tedious by hand and fast to iterate on with an agent.
+- **HPC job submission**: SLURM or Grid Engine array scripts split by chromosome or region. Getting job-array syntax, resource flags, and output paths right on the first try is where a well-written `CLAUDE.md` pays for itself immediately.
 
 ## Advanced usage
 
-### Models vs. agents: understanding what is actually running
+### Models vs. agents: knowing what is actually running
 
-This distinction matters practically, not just conceptually.
+This distinction matters in day-to-day work, not just in theory.
 
-An **LLM (Large Language Model)** is the underlying neural network that reads text and generates responses: Claude Opus, Claude Sonnet, Claude Haiku, GPT-4o, Gemini 1.5 Pro, Qwen, and so on. It is stateless — it has no memory between calls, no ability to run code, and no awareness of your file system. By itself, it is a very powerful text-in / text-out function.
+An **LLM (Large Language Model)** is the underlying neural network — Claude Opus, Sonnet, and Haiku; OpenAI's GPT and Codex models; Google's Gemini; open-weight families like Qwen, and so on. On its own, it is stateless: no persistent memory, no filesystem awareness, and no ability to execute code. It is a powerful text-in, text-out engine.
 
-An **agent** is a system built on top of one or more LLMs that adds the infrastructure to actually do things:
+An **agent** wraps one or more LLMs in the infrastructure needed to take action:
 
-- **Tools**: the ability to read and write files, run shell commands, call APIs, search the web
-- **Memory / context management**: persisting project state across turns, loading relevant files into the prompt
-- **Action loop**: the cycle of generating a plan, executing a tool call, observing the result, and planning the next step
+- **Tools**: reading and writing files, running shell commands, calling APIs, searching the web
+- **Context and memory**: persisting project state and pulling relevant files into the prompt
+- **Action loop**: planning a step, running a tool, inspecting the result, and adjusting
 - **Orchestration**: routing sub-tasks to different models or spawning parallel workers
 
-Claude Code, GitHub Copilot, and OpenClaw are all agents. They each have their own orchestration logic, tool sets, and UX — but they can all be powered by many of the same underlying LLMs. Claude Sonnet running inside Claude Code and Claude Sonnet running inside Copilot is the same model, producing identical raw capabilities, in two different agent wrappers. The agent wrapper determines what the model can *act on*, not what it can *reason about*.
+Claude Code, GitHub Copilot, and Codex are all agents. Each has its own UX, toolset, and orchestration layer, yet they can run on the same underlying models. Claude Sonnet inside Claude Code and Claude Sonnet inside Copilot share the same raw reasoning ability; the wrapper determines what the model can *do*, not how well it *thinks*.
 
-Why does this matter for research?
+Three practical takeaways for research:
 
-- You can swap the underlying model in most agents without rewriting your prompts or workflow. The context file (CLAUDE.md) works regardless of which model is in the loop.
-- The "best" agent for a task is not always the one with the most powerful model — it is the one whose tool set and orchestration fit the task. A lightweight model inside an agent with direct HPC access beats a frontier model that can only suggest commands.
-- Cost and speed are model properties, not agent properties. You pay for tokens processed by the model, not by the agent wrapper. Switching to a smaller model within the same agent cuts cost without changing your workflow.
+- **Your workflow is portable.** You can swap underlying models without rewriting your prompts or your `CLAUDE.md`.
+- **Fit beats raw model size.** A lighter model inside an agent wired directly into your HPC environment often outperforms a frontier model that can only paste suggestions into a chat box.
+- **Cost and latency live at the model layer.** Switching to a smaller model inside the same agent cuts cost and speeds up iteration without changing how you work.
 
-### Switching models mid-workflow with cc-switch
+### Switching models mid-workflow
 
-In Claude Code, `/model` (or `--model` at the CLI) lets you swap the underlying LLM without leaving your session. You can use this deliberately as a cost-and-speed strategy:
+In Claude Code, `--model` at launch or `/model` mid-session lets you swap model tiers on the fly using built-in aliases to match cost and speed to the task:
 
 ```bash
-# Start a session with a powerful model for exploration and planning
-claude --model claude-opus-4-7
+# Start with a frontier reasoning model for exploration and architecture
+claude --model opus
 
-# Inside the session, switch to a faster model for implementation
-/model claude-sonnet-4-6
+# Step down to a balanced model for implementation
+/model sonnet
 
-# Or switch to the fastest model for pure boilerplate generation
-/model claude-haiku-4-5-20251001
+# Use the lightest model for pure boilerplate
+/model haiku
 ```
 
-A practical pattern for a GWAS pipeline:
+A practical three-step rhythm for a GWAS pipeline:
 
-1. **Exploration and planning** (Opus or Sonnet): "Here is my project structure. Here are the column names from my phenotype file. Design a REGENIE step 1 and step 2 pipeline that handles related individuals using the KING kinship matrix." Let the model reason carefully about the design.
-2. **Implementation** (Sonnet or Haiku): "Now write the SLURM array script for step 2, one job per chromosome." This is mostly template-filling — a smaller model is fast and sufficient.
-3. **Review** (back to Sonnet): "Read the generated script and check for statistical correctness: are the covariate flags right, is the phenotype file path correct, does the output naming make sense?"
+1. **Design (Opus or Sonnet)**: "Here is my project structure and phenotype columns. Design a REGENIE step 1 and step 2 pipeline that accounts for relatedness using a KING kinship matrix."
+2. **Boilerplate (Sonnet or Haiku)**: "Write the SLURM array script for step 2, one job per chromosome."
+3. **Review (Sonnet)**: "Check the generated script for statistical correctness: covariate flags, phenotype paths, and output naming."
 
-The same principle applies in VS Code Copilot's Auto model mode, which does this automatically based on task complexity. Explicitly controlling the switch yourself gives you more precision; Auto mode gives you convenience.
-
-### OpenClaw: a local-first alternative
-
-[OpenClaw](https://github.com/openclaw/openclaw) is an open-source personal AI assistant designed to run on your own devices rather than in the cloud. Where Claude Code operates primarily in your terminal and VS Code, OpenClaw routes AI interactions through messaging channels you already use — WhatsApp, Telegram, Slack, Discord — and adds voice capabilities on macOS and iOS.
-
-For researchers, the most relevant properties are:
-
-- **Local-first**: the Gateway (control plane) runs on your own machine. Conversations route through your device rather than a hosted service, which reduces concerns about where data is processed.
-- **Multi-channel**: you can ask a question via Slack while your cluster job is running and get the response in the same thread. Useful for asynchronous workflows on HPC where you are not sitting in front of a terminal.
-- **Model-agnostic**: connects to multiple providers. You can point it at Claude, GPT-4o, a locally-hosted Qwen instance, or a custom endpoint.
-- **Skills registry**: similar in concept to Claude Code's skills — reusable agent capabilities you can invoke by name.
-
-The tradeoff relative to Claude Code or Copilot is that OpenClaw is less focused on code editing and file manipulation, and more on being an always-available assistant across your communication channels. Think of it as complementary: Claude Code for heads-down coding sessions; OpenClaw for quick questions, job monitoring, or retrieval tasks when you are away from your IDE.
-
-It is also a useful reference implementation if you want to build a custom agent that routes to your own HPC environment — the architecture (Gateway + channel adapters + model backends) maps well onto research infrastructure.
+Copilot's Auto mode applies the same principle automatically; switching manually gives you tighter control when you want it.
 
 ## MCP: connecting agents to external tools
 
-The [Model Context Protocol](https://modelcontextprotocol.io) (MCP) is an open standard that lets AI agents connect to external data sources and tools through a common interface. Instead of pasting PubMed abstracts into the chat, you install an MCP server and the agent can search PubMed directly. Instead of copy-pasting gnomAD allele frequencies, the agent queries gnomAD itself.
+The [Model Context Protocol](https://modelcontextprotocol.io) (MCP) is an open standard for connecting AI agents to external APIs and databases through a unified interface. Instead of copying PubMed abstracts or gnomAD allele frequencies out of a browser, you attach an MCP server and let the agent query those resources directly.
 
-The architecture is straightforward: an MCP server sits between the agent and the external resource, translating the agent's requests into API calls and returning structured results. Once a server is registered in your agent's config, you use it like any other tool — you describe what you need in plain language, the agent decides which server to call, and the result comes back into the conversation.
+An MCP server sits between the agent and an external service, translating natural-language requests into structured API calls. Once configured, the agent treats it like any built-in tool: ask for what you need, and the result lands right in your session.
 
-For statistical genetics, a handful of MCP servers are immediately practical:
+Several MCP servers are immediately useful in statistical genetics:
 
-- **PubMed / NCBI**: search literature, retrieve abstracts and metadata without leaving the coding session. Useful for verifying a method's original paper or checking whether a gene has known lipid associations.
-- **bioRxiv**: access preprint metadata and abstracts directly. Particularly useful for tracking recent GWAS results before peer review.
-- **ChEMBL**: query compound bioactivity, targets, and drug mechanisms. Relevant if you work near the drug-gene interface (lipid-lowering targets, Mendelian randomization for therapeutic targets).
-- **ClinicalTrials.gov**: search registered trials by condition or intervention. Useful for translational context around GWAS findings.
-- **gnomAD** (via custom or community servers): retrieve population-level allele frequencies, variant annotations, and constraint metrics without switching browser tabs.
+- **PubMed / NCBI**: search literature and pull abstracts without leaving your editor — handy for checking a method's original paper or known gene-trait associations.
+- **bioRxiv**: query preprint metadata and abstracts to track emerging GWAS work ahead of peer review.
+- **ChEMBL**: look up compound bioactivity, targets, and drug mechanisms — useful at the drug-gene interface (e.g., lipid-lowering targets or Mendelian randomization).
+- **ClinicalTrials.gov**: search trials by condition or intervention for translational context around GWAS hits.
+- **gnomAD** (community or custom servers): fetch population-level allele frequencies, variant annotations, and constraint metrics without switching tabs.
 
-The practical value accumulates in workflow continuity. A typical task without MCP: you're writing a lncRNA annotation script, pause, open a browser, search gnomAD, copy a frequency, paste it back, lose your train of thought. With a gnomAD MCP server registered, you stay in the agent session and say: "check the gnomAD allele frequency for rs12345 in EUR and AFR populations." The agent calls the server, the answer appears inline, and you keep coding.
+The payoff is workflow continuity. Without MCP, writing a lncRNA annotation script means breaking focus to open a browser, look up a variant on gnomAD, copy the frequency, and paste it back. With a gnomAD MCP server registered, you simply ask: "Check the gnomAD allele frequency for rs12345 in EUR and AFR." The answer appears inline, and you keep moving.
 
-Setting up MCP in Claude Code is done via the `claude mcp add` command or by editing your project's `.mcp.json`. For VS Code Copilot, MCP support has been added in recent versions — check the Copilot settings panel under "MCP Servers."
+In Claude Code, add servers via `claude mcp add` or your project's `.mcp.json`. In VS Code Copilot, configure them under **MCP Servers** in Copilot settings.
 
-The [MCP registry](https://registry.mcphub.io) lists community-maintained servers across many domains. If nothing exists for a niche resource (say, a specific population biobank), the MCP specification is simple enough to implement a lightweight server yourself in an afternoon.
+The [MCP registry](https://registry.mcphub.io) catalogs community-maintained servers across domains. If you need a niche resource — say, an internal biobank API — the spec is light enough to build a custom server in an afternoon.
 
 ## Cost awareness
 
-With Copilot, your usage is tracked in **premium requests** — a unit that counts how many "expensive" model interactions you consume from your monthly allowance. The key insight is that different models cost different numbers of premium requests *per single interaction*:
+Following GitHub Copilot's June 2026 shift to usage-based billing (**GitHub AI Credits**) — and similarly across API-backed tools like Claude Code — your spend depends directly on both **which model tier you pick** and **how much context you carry across turns**:
 
-| Tier | Premium requests used | Examples |
-|------|----------------------|---------|
-| Standard | **1** per interaction | GPT-4.5, Claude Sonnet 4.6 — everyday coding tasks |
-| Premium | **3** per interaction | Claude Opus 4.6 — stronger reasoning, planning |
-| High-tier / Agentic | **15** per interaction | Claude Opus 4.7, agentic modes — complex multi-step work |
+| Tier | Best suited for | Typical model class |
+|------|-----------------|---------------------|
+| Lightweight / Fast | Boilerplate, formatting, quick lookups, SLURM/SGE templates | Haiku-class, small/local models |
+| Standard | Everyday GWAS QC scripting, plotting, refactoring, test runs | Sonnet-class, standard GPT/Codex models |
+| Frontier / Reasoning | Pipeline architecture, subtle statistical bugs, complex multi-step agent runs | Opus-class, top reasoning models |
 
-So the "3×" and "15×" labels are literal: one Opus 4.7 interaction consumes 15 premium requests in a single shot. If your monthly plan includes 300 premium requests, that's 300 standard interactions, 100 premium interactions, or just 20 high-tier interactions before you hit the cap. One long agentic pipeline run with Opus 4.7 can exhaust a significant portion of your monthly allowance.
+Frontier models cost dramatically more per token than standard or lightweight tiers, and long agentic loops multiply that spend across dozens of tool calls.
 
-**Practical strategies**:
+**Practical habits to keep spend under control**:
 
-- **Default to Standard for most coding tasks**: Sonnet-class models handle GWAS QC scripting, plot generation, and boilerplate just as well at 1 premium request per interaction.
-- **Reserve Premium (3 requests) for planning and architecture**: designing a new pipeline, debugging a subtle statistical error, or reviewing a complex script — tasks where stronger reasoning actually pays off.
-- **Use High-tier (15 requests) deliberately**: for genuinely complex multi-step agentic work only. Don't leave an Opus 4.7 session running overnight on routine tasks.
-- **Keep context lean**: every turn in a session draws from your allowance. Sharing a full VCF header when you only need column names costs premium requests on *every subsequent exchange* in that conversation.
-- **Prefer targeted questions**: "why is my REGENIE step 2 producing NA p-values for chromosome 6?" uses fewer premium requests than "review my entire pipeline" — and tends to get a better answer.
-- **Check your usage**: GitHub Settings → Billing → Copilot. Worth checking after your first few agentic sessions so you can calibrate.
-
-From June 1, 2026, GitHub Copilot moves to usage-based billing (AI Credits replace premium requests for most plans). Check with your institution's IT team on how the enterprise agreement handles this transition before running extended high-tier sessions.
+- **Default to Standard**: Sonnet-class models handle GWAS QC scripting, plotting, and boilerplate comfortably at a fraction of frontier-tier cost.
+- **Reserve Frontier models for hard thinking**: pipeline architecture, subtle statistical bugs, or reviewing a complex script — and never leave a frontier-tier agentic loop running unsupervised on routine work.
+- **Keep context lean**: under usage-based billing, every file or log in your conversation is re-billed on subsequent turns. Pasting an entire VCF header when you only need column names wastes credits on every follow-up exchange. Start fresh sessions when switching tasks.
+- **Ask targeted questions**: "Why is REGENIE step 2 returning NA p-values on chr6?" consumes far fewer tokens — and usually gets a sharper fix — than "Review my entire pipeline."
+- **Track your burn rate**: check **GitHub Settings → Billing → Copilot** (or your provider's usage dashboard) after your first few agentic sessions to calibrate.
 
 ## Tips and caveats
 
-**What AI agents are reliably good at:**
-- Syntactically correct code in R, Python, and bash
-- Translating a described statistical method into working code
-- Generating boilerplate (job scripts, argument parsers, logging)
-- Refactoring messy scripts into clean, modular functions
-- Explaining error messages and suggesting fixes
+**Where AI agents are reliably strong:**
+- Writing syntactically clean R, Python, and bash
+- Translating a clearly specified statistical method into working code
+- Generating boilerplate (cluster scripts, argument parsers, logging)
+- Refactoring tangled scripts into clean, modular functions
+- Interpreting error messages and proposing fixes
 
-**What they are not good at (yet):**
-- Choosing the right statistical method for your data. They can implement any method you name; the choice requires your expertise.
-- Knowing your cluster's specifics without being told. The context file is how you bridge this.
-- Validating scientific results. A Manhattan plot can be generated correctly but still represent a batch artifact — that judgment is yours.
+**Where they still fall short:**
+- Choosing the right statistical method for your study design — they will happily code whatever you ask for, right or wrong
+- Knowing your cluster's quirks without explicit instructions in a context file
+- Evaluating scientific validity — a spotless Manhattan plot can still be a batch artifact
 
 **How to verify AI-generated statistical code:**
-1. Read every line. A wrong sign, a dropped covariate, or an off-by-one in variant filtering can silently produce wrong results.
-2. Test on a small subset (e.g., chromosome 22) before submitting a 22-chromosome array job.
-3. Compare against known results or a previous version of the pipeline where possible.
-4. Check that test statistics, p-values, and effect sizes are in plausible ranges.
+1. Read every line. A flipped sign, dropped covariate, or off-by-one filter can fail silently.
+2. Run a pilot on a small subset (e.g., chromosome 22) before launching a 22-chromosome array job.
+3. Benchmark against known results or a prior pipeline version whenever possible.
+4. Sanity-check distributions — test statistics, p-values, and effect sizes should land in plausible ranges.
 
-**Don't get locked into one provider.** This field moves faster than any other area of software I have watched. The model that is clearly best today may be third-best in six months, and a newcomer you haven't heard of may be leading on code benchmarks by the time you read this. The practical implication: structure your workflow around the *interface* (VS Code, a context file, the Explore→Plan→Implement→Commit loop) rather than around any specific model. Copilot's Auto mode helps here — it routes to whichever model performs best for a given task, across Anthropic, OpenAI, Google, and others, without you having to manually track rankings. Outside of Copilot, it is worth spending an afternoon every few months with a new model on a real task you know well, so you have a concrete sense of where the landscape actually stands.
+**Avoid locking yourself into a single provider.** AI coding tools move faster than almost any other area of software engineering; today's frontrunner can easily be third-best in six months. Anchor your workflow to the *interface* — VS Code, a clear context file, and the Explore → Plan → Implement → Commit loop — rather than to one model. Copilot's Auto mode helps by routing across Anthropic, OpenAI, Google, and others without manual tracking. Outside Copilot, set aside an afternoon every few months to test a new model on a real analysis you know well so your mental map stays current.
 
-The bottom line: AI agents do not replace statistical genetics expertise — they amplify it. They handle the mechanical parts of coding so you can focus on the science.
+AI agents do not replace statistical genetics expertise — they amplify it, clearing away the mechanical friction of coding so you can spend more of your time on the science.

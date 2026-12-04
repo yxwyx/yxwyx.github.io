@@ -25,6 +25,7 @@ test('writing is browsable from the generated homepage and archive without runni
     documents.push(doc);
   }
   for (const doc of documents) {
+    assert.equal(doc.querySelector('body > header').textContent.trim(), 'Terminal');
     assert.deepEqual(
       [...doc.querySelectorAll('body > header a, body > footer a, .essay > footer a')].map(a => a.getAttribute('href')),
       ['/terminal/']
