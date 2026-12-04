@@ -22,18 +22,12 @@
   {% include visitor-counter.html %}
   <header class="masthead">
     <div class="wrap masthead-inner">
-      <a class="home-mark" href="{{ '/' | relative_url }}" aria-label="Yuxuan Wang, home">yw<span aria-hidden="true">/~</span></a>
+      <span class="home-mark" aria-hidden="true">yw/~</span>
       <nav aria-label="Main navigation">
-        <a href="{{ '/musings.html' | relative_url }}"{% if page.url == '/musings.html' %} aria-current="page"{% endif %}>Writing</a>
-        <a href="{{ site.google_scholar | escape }}">Google Scholar <span aria-hidden="true">↗</span></a>
         <a id="terminal-link" href="{{ '/terminal/' | relative_url }}"><span aria-hidden="true">$_</span> Terminal</a>
       </nav>
     </div>
   </header>
   <main class="wrap reading-main">{{ content }}</main>
-  <footer class="wrap site-footer">
-    <a href="{{ site.github_link }}">GitHub</a>
-    <a href="{{ site.linkedin }}">LinkedIn</a>
-  </footer>
 </body>
 </html>

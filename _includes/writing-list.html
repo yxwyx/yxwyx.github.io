@@ -1,6 +1,5 @@
 <ul class="writing-list">
-  {% assign count = include.limit | default: include.posts.size %}
-  {% for post in include.posts limit:count %}
+  {% for post in include.posts %}
   <li>
     <time datetime="{{ post.date | date_to_xmlschema }}">{{ post.date | date: "%b %-d, %Y" }}</time>
     <div>

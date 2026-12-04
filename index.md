@@ -12,5 +12,5 @@ description: Essays by Yuxuan Wang on statistical genetics, AI, and the practice
 
 <section aria-labelledby="latest-writing">
   <h2 id="latest-writing">Latest writing</h2>
-  {% include writing-list.html posts=site.posts limit=4 %}
+  {% include writing-list.html posts=site.posts %}
 </section>

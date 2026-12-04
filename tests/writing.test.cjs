@@ -14,7 +14,7 @@ test('writing is browsable from the generated homepage and archive without runni
   const archive = page('musings.html');
   const articles = [...archive.querySelectorAll('main .essay-link')].map(a => a.getAttribute('href'));
   assert(articles.length > 0);
-  assert.deepEqual([...home.querySelectorAll('main .essay-link')].map(a => a.getAttribute('href')), articles.slice(0, 4));
+  assert.deepEqual([...home.querySelectorAll('main .essay-link')].map(a => a.getAttribute('href')), articles);
   const documents = [home, archive];
   for (const url of articles) {
     const doc = page(path.join(url, 'index.html'));
@@ -25,10 +25,10 @@ test('writing is browsable from the generated homepage and archive without runni
     documents.push(doc);
   }
   for (const doc of documents) {
-    const nav = doc.querySelector('header nav');
-    assert(nav.querySelector('a[href="/musings.html"]'));
-    assert(nav.querySelector('a[href^="https://scholar.google.com/citations"]'));
-    assert(nav.querySelector('a[href="/terminal/"]'));
+    assert.deepEqual(
+      [...doc.querySelectorAll('body > header a, body > footer a, .essay > footer a')].map(a => a.getAttribute('href')),
+      ['/terminal/']
+    );
     assert(!doc.querySelector('#command-form'));
     doc.defaultView.close();
   }

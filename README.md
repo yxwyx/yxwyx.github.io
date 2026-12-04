@@ -22,7 +22,7 @@ not sufficient. The tests also accept a downloaded Pages build via
 
 The interactive portfolio uses `_layouts/terminal.html`,
 `assets/css/terminal.css`, `assets/js/terminal.js`, and the virtual filesystem
-in `assets/js/terminal-fs.js`. The writing homepage lists recent essays and links to Google Scholar.
+in `assets/js/terminal-fs.js`. The writing homepage lists all essays, newest first, and links to the terminal.
 The terminal at `/terminal/` starts with an empty prompt; visitors reveal content using `help`, `whoami`,
 `research`, `research 1`, `papers`, `about`, `musings`, `talks`, `teaching`,
 `news`, and `contact`. `clear` resets the screen, and `theme amber`,
