@@ -508,6 +508,11 @@ button:focus-visible,a:focus-visible,input:focus-visible {
 .document-output .shanxi-building { margin: 1.5rem auto; text-align: center; color: var(--dim); }
 .document-output .shanxi-building svg { display: block; margin: 0 auto .4rem; }
 .document-output .shanxi-building figcaption { font-size: .8rem; }
+.document-output .story-plate { margin: 1.5rem 0; max-width: 38rem; }
+.document-output .story-plate img { display: block; }
+.document-output .story-imprint { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--dim); }
+.document-output .story-imprint p { margin: .5em 0; }
+.document-output .marginalia { color: var(--bright); }
 .document-output .essay-seal { margin: 1.35em 0 0; min-height: 46px; }
 .document-output .essay-seal img { display: block; filter: brightness(1.45); }
 

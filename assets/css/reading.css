@@ -72,6 +72,22 @@ h1 { font: 400 clamp(2rem, 5vw, 2.875rem)/1.1 var(--serif); letter-spacing: -.03
 .prose pre { background: var(--inset); padding: 1rem; line-height: 1.5; }
 .prose table { display: block; border-collapse: collapse; }
 .prose :is(th,td) { padding: .45em .75em; border-bottom: 1px solid var(--line); text-align: left; }
+html:lang(zh), .writing-list li:lang(zh) {
+  --serif: Georgia, "Songti SC", "Noto Serif CJK SC", SimSun, serif;
+}
+.essay:lang(zh) { font-family: var(--serif); line-height: 1.8; }
+.essay:lang(zh) h1 { font-size: clamp(1.65rem, 8.3vw, 2.875rem); letter-spacing: 0; }
+.prose:lang(zh) h2 { font-size: clamp(1.125rem, 5.65vw, 1.45em); letter-spacing: 0; text-wrap: balance; }
+.prose:lang(zh) p { margin-block: .65em; }
+.prose:lang(zh) hr { width: 3em; margin: 2em auto; border: 0; border-top: 1px solid var(--line); }
+.story-plate { margin: 1.6em 0; }
+.story-plate img { display: block; width: 100%; }
+.story-imprint { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: .95rem; }
+.story-imprint small { font: .8125rem var(--sans); }
+.story-imprint .marginalia { color: #953c2c; font-family: "Kaiti SC", KaiTi, var(--serif); }
+@media (prefers-color-scheme: dark) {
+  .story-imprint .marginalia { color: #e79c88; }
+}
 @media (max-width: 36rem) {
   body { font-size: 1.125rem; }
   .writing-list li { grid-template-columns: minmax(0, 1fr); }

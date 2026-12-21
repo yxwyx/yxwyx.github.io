@@ -37,6 +37,7 @@ plugins:
 
 exclude:
   - tests/
+  - generated_images/
   - .DS_Store
   - .Rhistory
   - .Rproj.user/

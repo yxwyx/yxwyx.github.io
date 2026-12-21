@@ -1,6 +1,6 @@
 <ul class="writing-list">
   {% for post in include.posts %}
-  <li>
+  <li{% if post.lang %} lang="{{ post.lang | escape }}"{% endif %}>
     <div class="writing-title">
       <a class="essay-link" href="{{ post.url | relative_url }}">{{ post.title | escape }}</a>
       {% include shanxi-building.html building=post.shanxi_building compact=true %}
