@@ -632,12 +632,6 @@ excerpt: "「景和兄，你说咱们这文章，非得自己写么？」"
   <img src="{{ '/assets/img/hanlin/blueprint.webp' | relative_url }}" width="1536" height="1024" loading="lazy" decoding="async" alt="黄浦江上汽船驶过，沈砚对着齿轮图纸紧锁双眉，周景和端着青花茶杯，侧眼含笑看他。">
 </figure>
 
-「子默。」
-
-「嗯？」
-
-**「你今年也三十好几了，往后可有什么打算？」**
-
 ——完。
 
 <aside class="story-imprint" aria-label="版权告示">
