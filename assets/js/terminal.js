@@ -18,7 +18,7 @@
   var help = [
     ['about', 'Background & teaching'], ['research', 'Research themes'],
     ['papers', 'Publications & citations'], ['musings', 'Research notes'],
-    ['contact', 'Scholar, GitHub & LinkedIn'], ['games', 'DNA Snake & Tank'],
+    ['contact', 'Scholar, GitHub & LinkedIn'], ['games', 'Signal Drift, Relay, DNA Snake & Tank'],
     ['search', 'Search the portfolio'], ['guestbook', 'Read & leave public messages']
   ];
   var catalog=window.createPortfolioCatalog(data,themesInfo,templateText);
@@ -363,7 +363,7 @@
   if(data.page==='/terminal/' && location.hash==='#news')initial='news';
   if(data.page==='/terminal/' && location.hash==='#guestbook')initial='guestbook';
   var play=new URLSearchParams(location.search).get('play');
-  if(play==='tank'||play==='snake')initial=play;
+  if(play==='games'||shell.games.includes(play))initial=play;
   var readerFile=new URLSearchParams(location.search).get('read');
   if(readerFile&&/^[a-zA-Z0-9_.~/-]+$/.test(readerFile))initial='vim '+readerFile;
   if(!runRoute(hashRoute(),false)&&initial)run(initial,false);

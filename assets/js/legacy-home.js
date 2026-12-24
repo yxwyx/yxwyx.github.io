@@ -10,7 +10,7 @@
       return;
     }
     if (/^#(?:(?:about|contact|teaching|news|guestbook)$|(?:paper|research|talk|search|writing)\/)/.test(hash) ||
-        params.has('read') || ['snake', 'tank'].includes(params.get('play'))) {
+        params.has('read') || ['games', 'snake', 'tank', 'drift', 'relay'].includes(params.get('play'))) {
       var terminal = new URL(document.getElementById('terminal-link').href);
       terminal.search = window.location.search;
       terminal.hash = hash;

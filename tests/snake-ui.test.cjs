@@ -16,8 +16,8 @@ function boot(t,query=''){
   const input=d.getElementById('command-input');
   return {w,d,input,world:()=>world,frame:time=>frame(time),tick:()=>new Promise(r=>w.setTimeout(r,10)),run(text){input.focus();input.value=text;input.dispatchEvent(new w.Event('input'));d.getElementById('command-form').dispatchEvent(new w.Event('submit',{cancelable:true,bubbles:true}));}};
 }
-test('games discovery, completion, snake command, pause, touch and Escape work without changing homepage shortcut',async t=>{
-  const b=boot(t);assert.equal(b.d.querySelector('.snake-dialog'),null);assert.equal(b.d.querySelectorAll('.home-actions button').length,1);assert(b.d.getElementById('home-play-tank'));
+test('games discovery, completion, snake command, pause, touch and Escape work alongside the tank shortcut',async t=>{
+  const b=boot(t);assert.equal(b.d.querySelector('.snake-dialog'),null);assert.equal(b.d.querySelectorAll('.home-actions button').length,2);assert(b.d.getElementById('home-play-tank'));assert(b.d.querySelector('.home-actions [data-command="games"]'));
   b.input.value='sna';b.input.dispatchEvent(new b.w.KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true}));assert.equal(b.input.value,'snake');
   b.run('games');assert.match(b.d.getElementById('transcript').textContent,/DNA Snake/);assert(b.d.querySelector('[data-command="snake"]'));
   b.run('snake');await b.tick();const game=b.d.querySelector('.snake-dialog');assert(game.open);assert.equal(b.world().state,'ready');

@@ -60,7 +60,7 @@ are kept in `assets/img/seals/` at four times their display size.
 - `assets/css/reading.css` and `assets/css/terminal.css` style their respective layouts. The standalone slide deck
   contains its own styles and navigation, without external runtime dependencies.
 - `assets/js/` contains the terminal, virtual filesystem, content catalog,
-  Vim reader, and tank game.
+  Vim reader, and arcade games.
 - `_data/`, `_posts/`, and `_includes/` hold the portfolio content.
 - `assets/files/` retains the publication PDFs; `assets/img/` holds the favicon.
 - `_site/` is generated output and can be rebuilt. Local editor state and
@@ -135,20 +135,53 @@ focus restoration in a simulated DOM; they do not validate browser layout.
 Search, navigation, and close buttons provide touch alternatives. Reader
 content comes from the same portfolio files as `cat`; no local files are read.
 
+## Terminal arcade
+
+Select `[ all games ]` on the empty terminal, run `games`, or open
+`/terminal/?play=games`. The picker lists Signal Drift, Relay, DNA Snake,
+and Tank. The original `[ play tank ]` shortcut starts a round immediately.
+Type `man drift` or `man relay` for controls. Escape closes any game.
+
+- **Signal Drift** (`drift` or `/terminal/?play=drift`). Switch lanes with
+  ←/→, A/D, taps or dragging. Dodge rocks and catch consecutive diamonds
+  for up to 5× points. Three diamonds charge a shield that absorbs one
+  hit. Press P to pause. Losing focus also pauses the game.
+- **Relay** (`relay` or `/terminal/?play=relay`). Rotate wires to power every
+  tile from the fixed battery. Tap a tile or use the arrows and Space.
+  Choose a 4×4, 5×5 or 6×6 board. Undo reverses a turn and Hint marks a tile
+  with the number of clockwise turns it needs.
+
+The Drift high score and the number of solved Relay boards stay in the
+current browser. Both games work with storage disabled. After a local build,
+run the game logic and terminal integration tests with the jsdom setup above.
+
+```sh
+NODE_PATH=/tmp/yw-terminal-tests/node_modules node --test tests/arcade-*.test.cjs
+```
+
 ## Tank arcade
 
-Type `tank`, select it in `help`, or visit `/?play=tank` to launch the
-canvas game. WASD/arrows move, Space/J fires, P pauses, and Escape closes
-the game and returns to the terminal. Mobile direction/fire controls support
-press-and-hold. Defend the base against 18 tanks with three lives. Bricks
-break; steel blocks shots. The best score is stored only in this browser.
-Switching tabs or losing window focus pauses the game.
+Type `tank`, select it in `games`, or visit `/terminal/?play=tank`. Start
+with three lives and defend the green beacon against 18 enemies across
+three maps. Bricks break and steel blocks shots. Watch the red firing lanes
+when the Warden appears in the final sector.
+
+- Move with WASD or arrows and hold Space or J to fire. Touch controls
+  support moving and shooting at the same time.
+- Press E to clear enemy shots and freeze tanks for two seconds. Each kill
+  takes two seconds off the 12-second EMP cooldown. Chain kills within
+  four seconds for up to 5× points.
+- Press 1 or 2 or tap an upgrade after each of the first two sectors.
+  Pick a spread or a railgun, then faster fire or extra life and base armor.
+- P pauses and Escape returns to the terminal. Switching tabs also pauses.
+  The best score stays in this browser.
 
 Simulation and rendering are separate in `assets/js/tank-engine.js` and
 `assets/js/tank-game.js`. Run deterministic collision and lifecycle checks:
 
 ```sh
 node --test tests/tank-engine.test.cjs
+NODE_PATH=/tmp/yw-terminal-tests/node_modules node --test tests/tank-ui.test.cjs
 ```
 
 Existing page URLs open their corresponding content automatically.

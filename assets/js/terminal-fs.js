@@ -5,16 +5,25 @@
     var home='/home/yuxuan', cwd=home, previous=home;
     var fs=Object.create(null), started=Date.now();
     var data=api.data, el=api.el, line=api.line, heading=api.heading;
-    var advanced=['vim','view','tank','snake','games','cd','pwd','ls','tree','cat','find','grep','man','neofetch','status','dna','fortune','papers --all','papers --featured','papers --year 2022','papers --year 2023','papers --year 2025'];
+    var games={
+      drift:{title:'Signal Drift', launch:function(){window.openDriftGame();}},
+      relay:{title:'Relay', launch:function(){window.openRelayGame();}},
+      snake:{title:'DNA / SNAKE', launch:function(){window.openSnakeGame();}},
+      tank:{title:'TANK / BASE DEFENSE', launch:function(){window.openTankGame();}}
+    };
+    var gameNames=Object.keys(games);
+    var advanced=['vim','view','games','cd','pwd','ls','tree','cat','find','grep','man','neofetch','status','dna','fortune','papers --all','papers --featured','papers --year 2022','papers --year 2023','papers --year 2025'].concat(gameNames);
     var manual={
-      commands:['Command reference','Profile: whoami · about · talks · teaching · news · contact · guestbook · visitors\nResearch: research [1–3] · papers · musings · search <words> · open <item>\nFiles: pwd · cd · ls · tree · cat · find · grep · vim · view\nSession: clear · history · !! · theme amber/green/white\nExtras: games · tank · snake · neofetch · status · dna · fortune\n\nDetails: man keyboard · man pipes · man papers · man vim'],
+      commands:['Command reference','Profile: whoami · about · talks · teaching · news · contact · guestbook · visitors\nResearch: research [1–3] · papers · musings · search <words> · open <item>\nFiles: pwd · cd · ls · tree · cat · find · grep · vim · view\nSession: clear · history · !! · theme amber/green/white\nExtras: games · '+gameNames.join(' · ')+' · neofetch · status · dna · fortune\n\nDetails: man keyboard · man pipes · man papers · man vim'],
       visitors:['visitors','Open the existing public visitor map. Each page load requests a small MapMyVisitors image; terminal commands do not add pageviews. Locations are approximate; blocked requests may not be counted.'],
       guestbook:['guestbook','Open the public guestbook. Anyone can read; a GitHub account is required to post. Messages and replies are public.'],
       search:['search <words>','Search publications, talks, essays, research and profile pages. All words must match; matching is case insensitive. Results link to individual items. Example: search rare variants.'],
       open:['open <item>','Open an item by its stable name. Tab completes available items. Paper links use DOI identifiers, so reordering never changes their destination.'],
       snake:['snake','Launch DNA Snake. Arrows, WASD or HJKL steer; P pauses; Escape exits. Touch arrows and swipe controls work on mobile. Collect bases, avoid walls and yourself.'],
-      games:['games','List the arcade games. Select snake or tank to play.'],
-      tank:['tank','Launch Tank / Base Defense. WASD or arrows move; Space/J fires; P pauses; Escape exits. Touch controls are below the battlefield. Protect your base and defeat all 18 enemies.'],
+      games:['games','Select a game or type its command. Available games include '+gameNames.join(', ')+'.'],
+      drift:['drift','Steer with ← →, A/D or a drag. Dodge rocks and catch diamonds. Consecutive catches earn up to 5× points. Three diamonds shield you from one hit. P pauses and Escape exits.'],
+      relay:['relay','Light every tile by connecting wires to the fixed battery. Tap to rotate clockwise or use the arrow keys and Space. Try Undo or Hint on a tricky board. Pick 4×4, 5×5 or 6×6 to change size. Escape exits.'],
+      tank:['tank','Defend the green beacon through three sectors and defeat the Warden. Move with WASD or arrows. Hold Space or J to fire. E triggers an EMP that clears enemy shots and freezes tanks for 2 seconds. Press 1 or 2 to upgrade between sectors. P pauses and Escape exits. Touch controls are also available.'],
       vim:['vim <file> (or view <file>)','Open a read-only Vim-style reader. j/k: move; gg/G: first/last line; /: literal, case-insensitive search; n/N: next/previous match; :42: jump; :q: quit. Ctrl+D/U scroll half a page. ? shows help.'],
       cd:['cd [directory]','Navigate the portfolio filesystem. Supports ~, .., absolute paths, and cd - (previous directory).'],
       ls:['ls [-a] [directory]','List files. Add -a to reveal dotfiles. Select a directory or file to explore it.'],
@@ -38,8 +47,14 @@
       return source.textContent.trim().replace(/\n[ \t]+/g,'\n').replace(/\n{3,}/g,'\n\n');
     }
     fs['/']={type:'dir'};fs['/home']={type:'dir'};fs[home]={type:'dir'};dir('research');dir('papers');dir('writing');dir('games');
+    ['drift','relay'].forEach(function(name){
+      var title=games[name].title, instructions=manual[name][1];
+      file('games/'+name+'.txt',title+'\n\n'+instructions+'\n\nLaunch: '+name,function(out){
+        heading(out,title,'~/games/');line(out,instructions);api.suggest(out,[name]);
+      });
+    });
     file('games/snake.txt','DNA / SNAKE\n\nCollect A, T, C and G. Each base extends your sequence.\nAvoid walls and yourself. Every five pickups increases speed.\n\nSteer: arrows / WASD / HJKL / touch arrows / swipe\nPause: P\nExit: Escape\nLaunch: snake',function(out){heading(out,'DNA / SNAKE','~/games/');line(out,'Build your sequence, one base at a time.');api.suggest(out,['snake']);});
-    file('games/tank.txt','TANK / BASE DEFENSE\n\nMove: WASD or arrow keys\nFire: Space or J\nPause: P\nExit: Escape\n\nProtect the base. Three lives. Eighteen hostiles.\nBrick walls break; steel walls stop shots.\n\nLaunch: tank',function(out){heading(out,'TANK / BASE DEFENSE','~/games/');line(out,'Defend the base. Break through brick walls. Outlast 18 enemies.');api.suggest(out,['tank']);});
+    file('games/tank.txt','TANK / BASE DEFENSE\n\n'+manual.tank[1]+'\n\nBrick breaks. Steel stops shots. Chain kills within 4 seconds for up to 5× points. Each kill cuts 2 seconds off the EMP cooldown.\n\nLaunch: tank',function(out){heading(out,'TANK / BASE DEFENSE','~/games/');line(out,manual.tank[1]);line(out,'Chain kills within 4 seconds for up to 5× points. Each kill cuts 2 seconds off the EMP cooldown.');api.suggest(out,['tank']);});
     file('README.txt','Yuxuan Wang / statistical genetics\n\nStart: whoami\nExplore: tree\nRead: cat about.txt\nReader: vim papers.bib\nSearch: papers | grep -i lipid\nHidden files: ls -a\nManual: man pipes\n\nThis filesystem contains portfolio content.');
     file('about.txt',templateText('about-source'),function(out){api.template(out,'about-source');});
     file('news.log',templateText('news-source'),function(out){api.template(out,'news-source');});
@@ -114,7 +129,7 @@
       var parsed;
       try{parsed=tokenize(raw);}catch(e){line(out,e.message,'error');return true;}
       var cmd=parsed[0][0].toLowerCase(),args=parsed[0].slice(1);
-      if(parsed.length===1&&!['cd','pwd','ls','tree','cat','find','grep','man','neofetch','status','dna','fortune','tank','snake','games','guestbook','visitors','vim','view','search','open'].includes(cmd)&&!((cmd==='papers'||cmd==='publications')&&args.length))return false;
+      if(parsed.length===1&&!gameNames.includes(cmd)&&!['cd','pwd','ls','tree','cat','find','grep','man','neofetch','status','dna','fortune','games','guestbook','visitors','vim','view','search','open'].includes(cmd)&&!((cmd==='papers'||cmd==='publications')&&args.length))return false;
       try{
         if(parsed.length>1){
           var lines=textOutput(parsed[0]);
@@ -134,14 +149,12 @@
           heading(out,'Guestbook');line(out,'Public messages · GitHub sign-in to post.','muted small');api.link(out,'Read & sign on GitHub ↗',data.guestbook.discussion_url);
           api.launch(function(){window.openGuestbook();});
         }else if(cmd==='games'){
-          heading(out,'Games','~/games/');line(out,'DNA Snake — collect bases and grow your sequence.');line(out,'Tank / Base Defense — protect the base from 18 enemies.');api.suggest(out,['snake','tank']);
-        }else if(cmd==='snake'){
-          if(args.length)throw Error('Usage: snake');
-          line(out,'Loading DNA / SNAKE…','bright');
-          api.launch(function(){window.openSnakeGame();});
-        }else if(cmd==='tank'){
-          line(out,'Launching TANK / BASE DEFENSE…','bright');
-          api.launch(function(){window.openTankGame();});
+          heading(out,'Games','~/games/');
+          api.template(out,'arcade-menu');
+        }else if(gameNames.includes(cmd)){
+          if(args.length)throw Error('Usage: '+cmd);
+          line(out,'Launching '+games[cmd].title+'…','bright');
+          api.launch(games[cmd].launch);
         }else if(cmd==='vim'||cmd==='view'){
           if(args.length!==1)throw Error('Usage: '+cmd+' <file>');
           var readerPath=path(args[0]),readerNode=requireNode(readerPath,'file');
@@ -188,6 +201,6 @@
       if(!fs[p]||fs[p].type!=='dir')return [];
       return children(p,true).filter(function(k){return k.split('/').pop().startsWith(start)&&(cmd!=='cd'||fs[k].type==='dir');}).map(function(k){return lead+prefix+typedDir+k.split('/').pop()+(fs[k].type==='dir'?'/':'');});
     }
-    return {execute:execute,complete:complete,path:function(){return display(cwd);}};
+    return {execute:execute,complete:complete,games:gameNames,path:function(){return display(cwd);}};
   };
 })();

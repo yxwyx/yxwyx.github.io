@@ -48,3 +48,58 @@ test('victory reveals research links, restart and loss remove reward, command la
 test('deep links bypass the homepage choices',t=>{
   const b=boot(t,'#about');assert(b.d.getElementById('home-actions').hidden);assert(b.d.getElementById('transcript').children.length>0);
 });
+function key(b,code,type='keydown',repeat=false) {
+  b.d.activeElement.dispatchEvent(new b.w.KeyboardEvent(type,{code,repeat,bubbles:true,cancelable:true}));
+}
+test('keyboard and touch support simultaneous steering, shooting and EMP',t=>{
+  const b=boot(t);b.d.getElementById('home-play-tank').click();
+  const w=b.world(),game=b.d.querySelector('.tank-dialog'),emp=game.querySelector('.tank-emp');
+  b.frame(0);key(b,'KeyW');key(b,'Space');key(b,'Space','keyup');b.frame(50);
+  assert(w.player.y<400);assert.equal(w.bullets.length,1);
+  key(b,'KeyW','keyup');key(b,'KeyE');b.frame(100);
+  assert(emp.disabled);assert(w.freeze>0);assert.match(emp.textContent,/Freeze/);
+  key(b,'KeyP');assert.equal(w.state,'paused');
+  const remaining=w.freeze;b.frame(9000);assert.equal(w.freeze,remaining);
+  key(b,'KeyP');b.frame(9100);assert.equal(w.freeze,remaining);
+  game.querySelector('[aria-label="Restart game"]').click();b.frame(9200);
+  const fire=game.querySelector('.tank-fire'),up=game.querySelector('.pad-up');
+  for(const control of [up,fire]){
+    control.setPointerCapture=()=>{};
+    control.dispatchEvent(new b.w.Event('pointerdown',{cancelable:true}));
+    assert(control.classList.contains('is-held'));
+  }
+  emp.click();b.frame(9250);
+  assert(b.world().freeze>0);assert.equal(b.world().bullets.length,1);assert(b.world().player.y<400);
+  up.dispatchEvent(new b.w.Event('pointercancel'));fire.dispatchEvent(new b.w.Event('lostpointercapture'));
+  assert.equal(game.querySelector('.is-held'),null);
+  const y=b.world().player.y;b.frame(9300);assert.equal(b.world().player.y,y);
+});
+test('sector transitions freeze controls, support both upgrade inputs and reset cleanly',t=>{
+  const b=boot(t);b.d.getElementById('home-play-tank').click();
+  const w=b.world(),game=b.d.querySelector('.tank-dialog'),choices=game.querySelector('.tank-choices');
+  b.frame(0);key(b,'Space');w.kills=w.spawned=6;b.frame(50);
+  assert(!choices.hidden);assert.match(choices.textContent,/Railgun/);
+  assert(game.querySelector('.tank-emp').disabled);assert.equal(w.state,'upgrade');
+  key(b,'Digit2');assert.equal(w.mods[0],'rail');assert.equal(b.d.activeElement.tagName,'CANVAS');
+  b.frame(3000);b.frame(3050);assert.equal(w.bullets.length,0);
+  assert.match(game.querySelector('.tank-map').textContent,/Switchyard/);
+  w.kills=w.spawned=12;b.frame(3100);
+  assert.match(choices.textContent,/Fortify/);choices.lastElementChild.click();
+  assert.equal(w.base.armor,2);assert.equal(w.lives,4);
+  w.spawned=w.kills=17;w.spawn();b.frame(3200);
+  assert.match(game.querySelector('.tank-remaining').textContent,/Warden16 HP/);
+  w.score=1700;game.querySelector('[aria-label="Restart game"]').click();
+  assert.equal(b.w.localStorage.getItem('yw-tank-best'),'1700');
+  assert.equal(b.world().sector,0);assert.equal(b.world().mods.length,0);
+  assert.equal(game.querySelector('.tank-remaining strong').textContent,'6 / 6');
+});
+test('terminal help explains the new controls and the tank link opens the ready screen',async t=>{
+  const b=boot(t,'?play=tank');
+  await new Promise(resolve=>b.w.setTimeout(resolve,10));
+  assert.equal(b.world().state,'ready');
+  const game=b.d.querySelector('.tank-dialog');
+  assert.match(game.querySelector('.tank-overlay').textContent,/Warden/);
+  game.querySelector('[aria-label="Exit tank game"]').click();
+  b.run('man tank');assert.match(b.d.getElementById('transcript').textContent,/EMP/);
+  b.run('cat ~/games/tank.txt');assert.match(b.d.getElementById('transcript').textContent,/5×/);
+});

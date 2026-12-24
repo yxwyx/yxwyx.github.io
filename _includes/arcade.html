@@ -1,0 +1,136 @@
+<template id="drift-game">
+  <dialog class="arcade-dialog drift-dialog" aria-labelledby="drift-title">
+    <header>
+      <h2 id="drift-title"><small>YW/OS &nbsp; / &nbsp; ARCADE</small>Signal Drift</h2>
+      <button type="button" class="arcade-exit" aria-label="Exit Signal Drift">Esc ×</button>
+    </header>
+    <div class="arcade-hud">
+      <div>Score<strong data-stat="score"></strong></div>
+      <div>Best<strong data-stat="best"></strong></div>
+      <div>Hull<strong data-stat="hull"></strong></div>
+      <div>Shield<strong data-stat="shield"></strong></div>
+    </div>
+    <div class="arcade-stage">
+      <svg class="drift-field" tabindex="0" viewBox="0 0 420 420" role="img" aria-label="Flight path. Catch the diamonds and avoid the rocks." aria-describedby="drift-keys">
+        <defs>
+          <linearGradient id="drift-sky" x2="0" y2="1">
+            <stop stop-color="#162440"/><stop offset="1" stop-color="#070e1c"/>
+          </linearGradient>
+          <linearGradient id="drift-jet" x2="0" y2="1">
+            <stop stop-color="#edffff"/><stop offset=".3" stop-color="#56edff"/><stop offset="1" stop-color="#2c68ff" stop-opacity="0"/>
+          </linearGradient>
+          <radialGradient id="drift-glow">
+            <stop stop-color="#48efef" stop-opacity=".55"/><stop offset="1" stop-color="#48efef" stop-opacity="0"/>
+          </radialGradient>
+          <pattern id="drift-stars" width="143" height="187" patternUnits="userSpaceOnUse">
+            <path d="M12 84v3m33 82v3m77-132v2M95 94v3M25 4v4" stroke="#73b9e3" stroke-opacity=".58"/>
+            <path d="M11 48h2m48 61h2m41 38h2M73 15h2M128 126h2" stroke="#a6b6ff" stroke-opacity=".45"/>
+            <path d="M71 58v7m-3.5-3.5h7" stroke="#e6faff" stroke-opacity=".72"/>
+          </pattern>
+          <g id="drift-rock">
+            <path d="M-22 -5L-13 -20L3 -24L16 -15L23 0L15 18L-4 23L-21 11Z" fill="#993947" stroke="#ff9573" stroke-width="2"/>
+            <path d="M-22 -5L-13 -20L3 -24L16 -15L-4 -11Z" fill="#ff946e"/>
+            <path d="M-22 -5L-4 -11L2 5L-21 11Z" fill="#e76454"/>
+            <path d="M-4 -11L16 -15L23 0L2 5Z" fill="#c74e47"/>
+            <path d="M2 5L23 0L15 18L-4 23Z" fill="#672e40"/>
+            <path d="M-14 1L-10 -5L-4 -2L-3 4L-11 6ZM5 -8L11 -10L14 -4L8 -2Z" fill="#913a43"/>
+          </g>
+          <g id="drift-diamond">
+            <circle r="38" fill="url(#drift-glow)"/>
+            <path d="M0 -19L15 0L0 19L-15 0Z" fill="#16465b" stroke="#70ffec" stroke-width="2"/>
+            <path d="M0 -12L9 0L0 12L-9 0Z" fill="#67f8ed"/>
+            <path d="M0 -12V0H-9Z" fill="white"/>
+            <path d="M-21 -4v8m42-8v8" stroke="#86f9ff" stroke-width="2"/>
+          </g>
+        </defs>
+        <path d="M0 0H420V420H0Z" fill="url(#drift-sky)"/>
+        <path d="M84 0V420M168 0V420M252 0V420M336 0V420" stroke="#84b3e1" stroke-opacity=".17" stroke-dasharray="5 8"/>
+        <rect class="drift-stars" width="420" height="607" fill="url(#drift-stars)"/>
+        <rect class="drift-lane" width="84" height="420" fill="#7cdeff" opacity=".055"/>
+        <g class="drift-traffic"></g>
+        <g class="drift-ship">
+          <circle class="drift-shield" r="32" fill="#50eada" fill-opacity=".12" stroke="#73ffed" stroke-width="2"/>
+          <path d="M-7 14H7L0 66ZM-18 18H-12L-15 45ZM12 18H18L15 45Z" fill="url(#drift-jet)"/>
+          <path d="M0 -26L10 0L21 10V19L6 12L4 17H-4L-6 12L-21 19V10L-10 0Z" fill="#7eacf4" stroke="#d7faff" stroke-width="1.5"/>
+          <path d="M0 -26L7 4L4 15H-4L-7 4Z" fill="#ecfcff"/>
+          <path d="M0 -12L4 4H-4Z" fill="#086495"/>
+          <path d="M-17 9L-8 3L-10 10L-17 13ZM17 9L8 3L10 10L17 13Z" fill="#304778"/>
+        </g>
+        <text class="drift-feedback" y="284" text-anchor="middle" font-size="15" font-weight="bold"></text>
+      </svg>
+      <div class="drift-overlay">
+        <h3></h3>
+        <p></p>
+        <button type="button" class="arcade-primary"></button>
+      </div>
+    </div>
+    <p class="arcade-note" id="drift-keys">← → / A D or drag to steer · P to pause</p>
+    <div class="arcade-controls">
+      <button type="button" data-steer="-1" aria-label="Steer left">←</button>
+      <button type="button" data-steer="1" aria-label="Steer right">→</button>
+      <button type="button" class="drift-pause">Pause</button>
+      <button type="button" class="drift-restart">Restart</button>
+    </div>
+  </dialog>
+</template>
+<template id="relay-game">
+  <dialog class="arcade-dialog relay-dialog" aria-labelledby="relay-title">
+    <header>
+      <h2 id="relay-title"><small>YW/OS &nbsp; / &nbsp; ARCADE</small>Relay</h2>
+      <button type="button" class="arcade-exit" aria-label="Exit Relay">Esc ×</button>
+    </header>
+    <div class="arcade-hud">
+      <div>Power<strong data-stat="power"></strong></div>
+      <div>Turns<strong data-stat="turns"></strong></div>
+      <div>Solved<strong data-stat="solved"></strong></div>
+      <div class="relay-sizes" role="group" aria-label="New board size">
+        <button type="button" data-size="4">4×4</button>
+        <button type="button" data-size="5">5×5</button>
+        <button type="button" data-size="6">6×6</button>
+      </div>
+    </div>
+    <div class="arcade-stage relay-grid" role="group" aria-label="Circuit board" aria-describedby="relay-keys"></div>
+    <p class="arcade-note" id="relay-keys" role="status"></p>
+    <div class="arcade-controls">
+      <button type="button" class="relay-undo">Undo</button>
+      <button type="button" class="relay-hint">Hint</button>
+      <button type="button" class="relay-new">New board</button>
+    </div>
+  </dialog>
+</template>
+<template id="arcade-menu">
+  <div class="arcade-list">
+    <button type="button" class="command-button" data-command="drift">
+      <svg aria-hidden="true" viewBox="0 0 36 36" stroke="currentColor" stroke-width="2" fill="none">
+        <path d="M18 3L24 17L31 23V29L18 23L5 29V23L12 17ZM18 12V20M14 27V31M18 26V35M22 27V31M4 4V10M1 7H7M30 11H34M32 9V13"/>
+      </svg>
+      <span>Signal Drift<small>Dodge asteroids and collect diamonds to charge your shield.</small></span>
+      <code>drift ↵</code>
+    </button>
+    <button type="button" class="command-button" data-command="relay">
+      <svg aria-hidden="true" viewBox="0 0 36 36" stroke="currentColor" stroke-width="2" fill="none">
+        <path d="M6 9V18H30V27M18 27V9H25"/>
+        <circle cx="6" cy="6" r="3"/><circle cx="30" cy="30" r="3"/><circle cx="18" cy="30" r="3"/><circle cx="28" cy="9" r="3"/>
+        <path d="M15 15H21V21H15Z" fill="currentColor"/>
+      </svg>
+      <span>Relay<small>Turn the wires to light up the whole board.</small></span>
+      <code>relay ↵</code>
+    </button>
+    <button type="button" class="command-button" data-command="snake">
+      <svg aria-hidden="true" viewBox="0 0 36 36" fill="currentColor">
+        <path d="M3 24H9V30H3ZM11 24H17V30H11ZM11 16H17V22H11ZM11 8H17V14H11ZM19 8H25V14H19ZM27 8H33V14H27ZM27 16H33V22H27Z"/>
+        <path d="M30 26L34 30L30 34L26 30Z" fill="none" stroke="currentColor"/>
+      </svg>
+      <span>DNA Snake<small>Collect bases to grow a longer sequence.</small></span>
+      <code>snake ↵</code>
+    </button>
+    <button type="button" class="command-button" data-command="tank">
+      <svg aria-hidden="true" viewBox="0 0 36 36" stroke="currentColor" stroke-width="2" fill="none">
+        <path d="M3 11H9V32H3ZM27 11H33V32H27ZM9 14H27V29H9ZM18 18V2M3 18H9M3 25H9M27 18H33M27 25H33"/>
+        <circle cx="18" cy="21" r="4"/>
+      </svg>
+      <span>Tank / Base Defense<small>Hold the line and keep your base standing.</small></span>
+      <code>tank ↵</code>
+    </button>
+  </div>
+</template>
